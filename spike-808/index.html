@@ -109,7 +109,7 @@ const P = [
   { id:0, num:'V',    name:'Severity',      fn:'Leather', v:.50, fmt:v => Math.round(v*100) + '%' },
   { id:1, num:'IX',   name:'Foundation',    fn:'Sub',     v:.72, fmt:v => (-24 + 24*v).toFixed(1) + ' dB' },
   { id:2, num:'VIII', name:'Splendour',     fn:'Glide',   v:.40, fmt:v => Math.round((.02 + v*v*.38)*1000) + ' ms' },
-  { id:3, num:'III',  name:'Understanding', fn:'Body',    v:.50, fmt:v => (.18 + v*v*2.2).toFixed(2) + ' s' },
+  { id:3, num:'III',  name:'Understanding', fn:'Body',    v:.80, fmt:v => (.2 + v*v*4).toFixed(2) + ' s' },
 ];
 P.forEach(p => p.def = p.v);
 const NOTES = [['E',1,28],['F',1,29],['G',1,31],['A',1,33],['B',1,35],['C',2,36],['D',2,38]];
