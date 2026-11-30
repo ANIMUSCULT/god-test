@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>GOD Spike 01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=IBM+Plex+Mono:wght@400;500&family=Michroma&display=swap">
+<style>
+:root{
+  /* Layout: a test bench. Dials and play strip on the left, measurements on the right; stacks on phones. */
+  --void:#09060a; --panel:#110b0e; --ember:#ff6a1a; --amber:#ffb34d; --bone:#eadcc4; --ash:#8d7c72; --hair:rgba(234,220,196,.13);
+  --f-display:"Michroma","Eurostile",Arial,sans-serif; --f-name:"Cormorant Garamond",Georgia,serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--void);color:var(--bone);font:12px/1.5 var(--f-mono);min-height:100vh;
+  padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto;display:grid;gap:18px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--f-display);font-weight:400;font-size:24px;letter-spacing:.42em;margin:0}
+.cat{color:var(--ash);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase}
+.cat b{color:var(--ember);font-weight:500}
+header a{color:var(--ash);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px}
+.card{border:1px solid var(--hair);border-radius:3px;background:linear-gradient(180deg,#140d10,#0b0709);padding:16px;display:grid;gap:14px;min-width:0}
+.card h2{font-family:var(--f-display);font-weight:400;font-size:10px;letter-spacing:.26em;color:var(--ash);margin:0;text-transform:uppercase}
+.dials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.dial{display:grid;justify-items:center;gap:4px;cursor:ns-resize;user-select:none;-webkit-user-select:none;touch-action:none;padding:6px;border-radius:4px}
+.dial:focus-visible,.btn:focus-visible,.cell:focus-visible{outline:1px solid var(--amber);outline-offset:2px}
+.dial canvas{width:92px;height:92px;max-width:100%}
+.dial .num{font-family:var(--f-display);font-size:9px;letter-spacing:.24em;color:var(--ember)}
+.dial .name{font-family:var(--f-name);font-style:italic;font-size:18px;line-height:1}
+.dial .fn{font-size:10px;letter-spacing:.16em;color:var(--ash);text-transform:uppercase}
+.dial .val{color:var(--amber);font-variant-numeric:tabular-nums}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;touch-action:none}
+.cell{height:86px;border:1px solid var(--hair);border-radius:3px;background:linear-gradient(180deg,#1b1215,#0d0809);display:grid;place-items:end center;padding-bottom:8px;
+  font-family:var(--f-display);font-size:10px;letter-spacing:.14em;color:var(--ash);cursor:pointer;user-select:none;-webkit-user-select:none}
+.cell.on{background:linear-gradient(180deg,rgba(255,106,26,.45),rgba(255,106,26,.08));color:var(--void);border-color:var(--ember);box-shadow:0 0 22px rgba(255,106,26,.35)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font-family:var(--f-display);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--bone);background:linear-gradient(#1b1316,#0c0809);border:1px solid var(--hair);padding:10px 14px;border-radius:3px;cursor:pointer}
+.btn.big{font-size:12px;letter-spacing:.5em;padding:16px 22px;border-color:rgba(255,106,26,.6);box-shadow:0 0 40px rgba(255,106,26,.22)}
+.btn[aria-pressed="true"]{color:var(--void);background:linear-gradient(var(--amber),var(--ember));border-color:var(--ember)}
+.btn:disabled{opacity:.4;cursor:default}
+.meter{height:6px;border-radius:3px;background:rgba(234,220,196,.08);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ember),var(--amber));transition:width .06s linear}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}
+dt{color:var(--ash);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+dd b{color:var(--amber);font-weight:500}
+.note{color:var(--ash);font-size:11px;max-width:62ch}
+@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){.dials{grid-template-columns:repeat(2,minmax(0,1fr))}.cell{height:70px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>GOD</h1>
+      <div class="cat"><b>Spike 01</b> · Black-leather 808 · real engine: C++ compiled to WebAssembly</div>
+    </div>
+    <a href="../">Prototype 0 →</a>
+  </header>
+
+  <div class="grid">
+    <section class="card" aria-label="Play">
+      <div class="row">
+        <button class="btn big" id="wake">Wake</button>
+        <button class="btn" id="demo" aria-pressed="false" disabled>Demo riff</button>
+        <button class="btn" id="midi" disabled>Connect MIDI</button>
+        <button class="btn" id="panic" disabled>Silence</button>
+      </div>
+      <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+      <h2>Dials</h2>
+      <div class="dials" id="dials"></div>
+      <h2>Play: drag across to slide · keys Z–M</h2>
+      <div class="strip" id="strip"></div>
+      <p class="note">Hold one note and press or drag to another: it slides without restarting. Turn Leather up: the grit grows while the sub underneath stays clean. Double-click a dial to reset it.</p>
+    </section>
+
+    <section class="card" aria-label="Measurements">
+      <h2>Measured in this browser</h2>
+      <dl>
+        <dt>Engine</dt><dd id="m-engine">loading…</dd>
+        <dt>CPU per block</dt><dd id="m-cpu">running benchmark…</dd>
+        <dt>Headroom</dt><dd id="m-head">–</dd>
+        <dt>Sample rate</dt><dd id="m-sr">press Wake</dd>
+        <dt>Audio latency</dt><dd id="m-lat">press Wake</dd>
+        <dt>MIDI</dt><dd id="m-midi">–</dd>
+        <dt>Browser</dt><dd id="m-ua"></dd>
+      </dl>
+      <p class="note">This page tests the real GOD engine in your browser: one 808 voice built from the same C++ that will run inside the Ableton plugin. CPU is the time to render one 128-sample block, against the 2.67 ms real-time budget at 48 kHz.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const report = window.__godSpike = { ready:false };
+
+// Parameter ids match core/include/god/params.h (never renumber).
+const P = [
+  { id:0, num:'V',    name:'Severity',      fn:'Leather', v:.50, fmt:v => Math.round(v*100) + '%' },
+  { id:1, num:'IX',   name:'Foundation',    fn:'Sub',     v:.72, fmt:v => (-24 + 24*v).toFixed(1) + ' dB' },
+  { id:2, num:'VIII', name:'Splendour',     fn:'Glide',   v:.40, fmt:v => Math.round((.02 + v*v*.38)*1000) + ' ms' },
+  { id:3, num:'III',  name:'Understanding', fn:'Body',    v:.50, fmt:v => (.18 + v*v*2.2).toFixed(2) + ' s' },
+];
+P.forEach(p => p.def = p.v);
+const NOTES = [['E',1,28],['F',1,29],['G',1,31],['A',1,33],['B',1,35],['C',2,36],['D',2,38]];
+const KEYS = 'zxcvbnm';
+
+let wasmBytes = null, ac = null, node = null, ready = false;
+const send = m => { if (node) node.port.postMessage(m); };
+
+$('#m-ua').textContent = navigator.userAgent.replace(/\s*\(.*?\)\s*/,' ').slice(0, 120);
+
+/* Load the engine and benchmark it on the main thread (same WebAssembly the worklet runs). */
+(async () => {
+  try {
+    wasmBytes = await (await fetch('god.wasm')).arrayBuffer();
+    $('#m-engine').innerHTML = `C++ → WebAssembly, <b>${(wasmBytes.byteLength/1024).toFixed(1)} KB</b>, no JavaScript glue`;
+    const { instance } = await WebAssembly.instantiate(wasmBytes.slice(0), {});
+    const ex = instance.exports; if (ex._initialize) ex._initialize();
+    ex.god_init(48000); ex.god_note_on(28, 1);
+    for (let i = 0; i < 200; i++) ex.god_process(128);
+    const N = 3000, t0 = performance.now();
+    for (let i = 0; i < N; i++) ex.god_process(128);
+    const us = (performance.now() - t0) * 1000 / N;
+    $('#m-cpu').innerHTML = `<b>${us.toFixed(1)} µs</b> for one voice`;
+    $('#m-head').innerHTML = `about <b>${Math.floor(2667 / us)}×</b> the work of this voice fits in real time`;
+    report.cpuUsPerBlock = us; report.wasmBytes = wasmBytes.byteLength;
+  } catch (e) {
+    $('#m-engine').textContent = 'could not load the engine: ' + e.message;
+    report.error = String(e);
+  }
+})();
+
+/* Dials (canvas knobs, same look as Prototype 0) */
+const dials = [];
+function drawKnob(i) {
+  const d = dials[i], k = d.cx, c = d.cv, v = P[i].v, S = c.width, r = S / 2, R = r * .94, a0 = Math.PI * .75, sw = Math.PI * 1.5;
+  k.clearRect(0, 0, S, S);
+  let g = k.createRadialGradient(r, r * .7, R * .1, r, r, R);
+  g.addColorStop(0, '#2b1e1c'); g.addColorStop(.7, '#120b0c'); g.addColorStop(1, '#050304');
+  k.fillStyle = g; k.beginPath(); k.arc(r, r, R, 0, Math.PI * 2); k.fill();
+  for (let t = 0; t <= 28; t++) {
+    const a = a0 + sw * t / 28, major = t % 7 === 0, lit = t / 28 <= v + 1e-6;
+    k.strokeStyle = lit ? (major ? 'rgba(255,179,77,.95)' : 'rgba(255,122,40,.75)') : (major ? 'rgba(234,220,196,.34)' : 'rgba(234,220,196,.15)');
+    k.lineWidth = S * (major ? .022 : .014);
+    k.beginPath(); k.moveTo(r + Math.cos(a) * R * .8, r + Math.sin(a) * R * .8); k.lineTo(r + Math.cos(a) * R * (major ? .95 : .89), r + Math.sin(a) * R * (major ? .95 : .89)); k.stroke();
+  }
+  k.save(); k.shadowColor = 'rgba(255,106,26,.9)'; k.shadowBlur = S * .08; k.strokeStyle = '#ff6a1a'; k.lineWidth = S * .03; k.lineCap = 'round';
+  k.beginPath(); k.arc(r, r, R * .71, a0, a0 + sw * Math.max(v, .002)); k.stroke(); k.restore();
+  const cr = R * .57; g = k.createRadialGradient(r - cr * .35, r - cr * .45, cr * .1, r, r, cr);
+  g.addColorStop(0, '#4b3d39'); g.addColorStop(.55, '#1d1516'); g.addColorStop(1, '#0a0607');
+  k.fillStyle = g; k.beginPath(); k.arc(r, r, cr, 0, Math.PI * 2); k.fill();
+  const a = a0 + sw * v; k.strokeStyle = '#ffb34d'; k.lineWidth = S * .03; k.lineCap = 'round';
+  k.beginPath(); k.moveTo(r + Math.cos(a) * cr * .25, r + Math.sin(a) * cr * .25); k.lineTo(r + Math.cos(a) * cr * .92, r + Math.sin(a) * cr * .92); k.stroke();
+  d.val.textContent = P[i].fmt(v);
+  d.el.setAttribute('aria-valuenow', String(Math.round(v * 100))); d.el.setAttribute('aria-valuetext', P[i].fmt(v));
+}
+function setP(i, v) { P[i].v = clamp(v); drawKnob(i); send({ type:'param', id:P[i].id, value:P[i].v }); }
+P.forEach((p, i) => {
+  const el = document.createElement('div');
+  el.className = 'dial'; el.tabIndex = 0; el.id = 'dial-' + p.id;
+  el.setAttribute('role', 'slider'); el.setAttribute('aria-label', `${p.name}, ${p.fn}`); el.setAttribute('aria-valuemin', '0'); el.setAttribute('aria-valuemax', '100');
+  el.innerHTML = `<canvas></canvas><span class="num">${p.num}</span><span class="name">${p.name}</span><span class="fn">${p.fn} · <span class="val"></span></span>`;
+  $('#dials').appendChild(el);
+  const cv = el.querySelector('canvas');
+  dials[i] = { el, cv, cx: cv.getContext('2d'), val: el.querySelector('.val') };
+  let y0 = 0, v0 = 0, drag = false;
+  el.addEventListener('pointerdown', e => { drag = true; y0 = e.clientY; v0 = p.v; el.setPointerCapture(e.pointerId); e.preventDefault(); });
+  el.addEventListener('pointermove', e => { if (drag) setP(i, v0 + (y0 - e.clientY) / 180 * (e.shiftKey ? .25 : 1)); });
+  el.addEventListener('pointerup', () => drag = false); el.addEventListener('pointercancel', () => drag = false);
+  el.addEventListener('dblclick', () => setP(i, p.def));
+  el.addEventListener('wheel', e => { e.preventDefault(); setP(i, p.v - e.deltaY * .0012); }, { passive:false });
+  el.addEventListener('keydown', e => {
+    const s = e.shiftKey ? .1 : .02;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { setP(i, p.v + s); e.preventDefault(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { setP(i, p.v - s); e.preventDefault(); }
+  });
+});
+function sizeKnobs() { const dpr = Math.min(devicePixelRatio || 1, 2); dials.forEach((d, i) => { const s = Math.round(d.cv.clientWidth * dpr) || 160; d.cv.width = d.cv.height = s; drawKnob(i); }); }
+sizeKnobs(); addEventListener('resize', sizeKnobs);
+
+/* Play strip: drag across to slide */
+const cells = NOTES.map(([n, o, m], i) => {
+  const c = document.createElement('div'); c.className = 'cell'; c.textContent = n + o; c.dataset.i = i; c.tabIndex = -1;
+  $('#strip').appendChild(c); return c;
+});
+let stripNote = -1;
+function cellAt(x, y) { const el = document.elementFromPoint(x, y); return el && el.classList.contains('cell') ? +el.dataset.i : -1; }
+function stripTo(i) {
+  if (i === stripNote) return;
+  if (i >= 0) { send({ type:'on', note:NOTES[i][2], vel:1 }); cells[i].classList.add('on'); }
+  if (stripNote >= 0) { send({ type:'off', note:NOTES[stripNote][2] }); cells[stripNote].classList.remove('on'); }
+  stripNote = i;
+}
+const strip = $('#strip');
+strip.addEventListener('pointerdown', async e => { await wake(); strip.setPointerCapture(e.pointerId); stripTo(cellAt(e.clientX, e.clientY)); });
+strip.addEventListener('pointermove', e => { if (stripNote >= 0) { const i = cellAt(e.clientX, e.clientY); if (i >= 0) stripTo(i); } });
+const stripEnd = () => stripTo(-1);
+strip.addEventListener('pointerup', stripEnd); strip.addEventListener('pointercancel', stripEnd);
+
+/* Keys */
+const down = new Set();
+addEventListener('keydown', async e => {
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  const i = KEYS.indexOf(e.key.toLowerCase()); if (i < 0) return;
+  await wake(); down.add(i); send({ type:'on', note:NOTES[i][2], vel:1 }); cells[i].classList.add('on');
+});
+addEventListener('keyup', e => {
+  const i = KEYS.indexOf(e.key.toLowerCase()); if (i < 0 || !down.has(i)) return;
+  down.delete(i); send({ type:'off', note:NOTES[i][2] }); cells[i].classList.remove('on');
+});
+
+/* Waking: start the AudioWorklet and hand it the engine */
+async function wake() {
+  if (ac) { if (ac.state !== 'running') await ac.resume(); return; }
+  if (!wasmBytes) return;
+  ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint:'interactive' });
+  await ac.audioWorklet.addModule('god-worklet.js');
+  node = new AudioWorkletNode(ac, 'god-808', { numberOfInputs:0, outputChannelCount:[2] });
+  node.connect(ac.destination);
+  await new Promise(res => {
+    node.port.onmessage = e => {
+      const m = e.data;
+      if (m.type === 'ready') { ready = true; res(); }
+      else if (m.type === 'meter') { $('#meter').style.width = Math.min(100, m.peak * 100) + '%'; report.lastPeak = m.peak; }
+    };
+    node.port.postMessage({ type:'wasm', bytes: wasmBytes.slice(0) });
+  });
+  P.forEach(p => send({ type:'param', id:p.id, value:p.v }));
+  try { await ac.resume(); } catch (e) {}
+  $('#wake').textContent = 'Awake'; $('#wake').disabled = true;
+  ['#demo', '#panic'].forEach(s => $(s).disabled = false);
+  $('#midi').disabled = !navigator.requestMIDIAccess;
+  $('#m-midi').textContent = navigator.requestMIDIAccess ? 'available (press Connect MIDI)' : 'not available in this browser (Safari has no Web MIDI)';
+  $('#m-sr').innerHTML = `<b>${ac.sampleRate} Hz</b>`;
+  const base = ac.baseLatency, out = ac.outputLatency;
+  $('#m-lat').innerHTML = (base !== undefined ? `base <b>${(base*1000).toFixed(1)} ms</b>` : 'base n/a') + (out ? `, output <b>${(out*1000).toFixed(1)} ms</b>` : ', output n/a');
+  report.ready = true; report.sampleRate = ac.sampleRate; report.baseLatency = base; report.outputLatency = out;
+}
+$('#wake').addEventListener('click', wake);
+$('#demo').addEventListener('click', () => { const on = $('#demo').getAttribute('aria-pressed') !== 'true'; $('#demo').setAttribute('aria-pressed', String(on)); send({ type:'demo', on }); });
+$('#panic').addEventListener('click', () => { $('#demo').setAttribute('aria-pressed', 'false'); send({ type:'panic' }); cells.forEach(c => c.classList.remove('on')); stripNote = -1; down.clear(); });
+$('#midi').addEventListener('click', async () => {
+  try {
+    const access = await navigator.requestMIDIAccess();
+    const hook = () => { let n = 0; access.inputs.forEach(inp => { n++; inp.onmidimessage = ev => {
+      const [st, d1, d2] = ev.data, cmd = st & 0xf0;
+      if (cmd === 0x90 && d2 > 0) send({ type:'on', note:d1, vel:d2 / 127 });
+      else if (cmd === 0x80 || (cmd === 0x90 && d2 === 0)) send({ type:'off', note:d1 });
+    }; }); $('#m-midi').innerHTML = n ? `<b>${n}</b> input${n > 1 ? 's' : ''} connected` : 'no MIDI inputs found'; };
+    hook(); access.onstatechange = hook;
+  } catch (e) { $('#m-midi').textContent = 'MIDI permission refused'; }
+});
+})();
+</script>
+</body>
+</html>
