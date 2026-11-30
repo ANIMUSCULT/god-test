@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>GOD</title>
+<style>
+:root{
+  /* Layout: the instrument face. The Tree and its shadow fill the centre; big dials for the live nodes flank it. */
+  --void:#09060a; --ember:#ff6a1a; --amber:#ffb34d; --blood:#8a1a07; --bone:#eadcc4; --ash:#8d7c72; --hair:rgba(234,220,196,.13);
+  /* System faces only: the same page runs offline inside the plug-in, where web fonts can't load. */
+  --f-display:"Avenir Next Condensed","Avenir Next","DIN Alternate","Helvetica Neue",Arial,sans-serif;
+  --f-name:"Didot","Bodoni 72","Iowan Old Style",Georgia,serif;
+  --f-mono:"SF Mono",Menlo,ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--void);color:var(--bone);font:12px/1.45 var(--f-mono);overflow:hidden;user-select:none;-webkit-user-select:none}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.mark{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+h1{font-family:var(--f-display);font-weight:500;font-size:26px;letter-spacing:.5em;margin:0}
+.cat{font-size:10.5px;letter-spacing:.16em;color:var(--ash);text-transform:uppercase}
+.cat b{color:var(--ember);font-weight:500}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font-family:var(--f-display);font-weight:600;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--bone);background:linear-gradient(#1b1316,#0c0809);border:1px solid var(--hair);padding:8px 13px;border-radius:3px;cursor:pointer}
+.btn:hover{border-color:rgba(255,106,26,.45)}
+.btn[aria-pressed="true"]{color:var(--void);background:linear-gradient(var(--amber),var(--ember));border-color:var(--ember)}
+.btn:focus-visible,.dial:focus-visible{outline:1px solid var(--amber);outline-offset:2px}
+.face{display:grid;grid-template-columns:minmax(190px,230px) minmax(0,1fr) minmax(190px,230px);gap:14px;min-height:0}
+.col{display:flex;flex-direction:column;gap:10px;min-height:0;justify-content:center}
+.stage{position:relative;min-height:0;border:1px solid var(--hair);border-radius:2px;overflow:hidden;background:radial-gradient(120% 80% at 50% 66%,#1c0d08 0%,var(--void) 64%)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.readout{position:absolute;left:12px;right:12px;bottom:10px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;pointer-events:none;flex-wrap:wrap}
+.readout .now{max-width:48ch;color:var(--ash);font-size:11px}
+.readout .now b{font-family:var(--f-display);font-weight:600;font-size:10px;letter-spacing:.22em;color:var(--ember);margin-right:6px}
+.readout .now i{font-family:var(--f-name);font-size:16px;color:var(--bone);margin-right:6px}
+.readout .now span{color:var(--amber)}
+.readout .hint{font-size:10px;letter-spacing:.12em;color:var(--ash);text-transform:uppercase;text-align:right}
+.wake{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 50%,rgba(9,6,10,.2),rgba(9,6,10,.78))}
+.wake button{font-family:var(--f-display);font-weight:600;font-size:13px;letter-spacing:.6em;padding:22px 26px 22px 34px;color:var(--bone);background:radial-gradient(circle at 50% 35%,#2a1712,#0c0708 70%);border:1px solid rgba(255,106,26,.55);border-radius:999px;cursor:pointer;box-shadow:0 0 60px rgba(255,106,26,.28);text-transform:uppercase}
+.wake p{margin:14px 0 0;text-align:center;color:var(--ash);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase}
+.dial{display:grid;justify-items:center;gap:2px;padding:8px 6px;border-radius:4px;border:1px solid transparent;cursor:ns-resize;touch-action:none}
+.dial.on{border-color:rgba(255,106,26,.3);background:radial-gradient(80% 70% at 50% 40%,rgba(255,106,26,.08),transparent)}
+.dial canvas{width:150px;height:150px;max-width:100%}
+.dial .num{font-family:var(--f-display);font-weight:600;font-size:10px;letter-spacing:.3em;color:var(--ember)}
+.dial .name{font-family:var(--f-name);font-style:italic;font-size:21px;line-height:1.05}
+.dial .fn{font-size:10px;letter-spacing:.18em;color:var(--ash);text-transform:uppercase}
+.dial .val{color:var(--amber)}
+.asleep{font-size:10px;letter-spacing:.1em;color:rgba(141,124,114,.75);text-align:center;line-height:1.7}
+.asleep b{font-family:var(--f-display);font-weight:600;letter-spacing:.24em;color:rgba(234,220,196,.4)}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--ash);font-size:10.5px}
+footer .tempo{font-family:var(--f-display);font-weight:600;letter-spacing:.24em;color:var(--bone)}
+@media (max-width:900px){
+  body{overflow:auto} .app{height:auto;min-height:100%}
+  .face{grid-template-columns:1fr 1fr} .stage{grid-column:1/-1;order:-1;height:60vh;min-height:340px}
+  .dial canvas{width:110px;height:110px} .readout .hint{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="mark"><h1>GOD</h1><div class="cat"><b>The Tree</b> · ANM-001 · As above, so below</div></div>
+    <div class="controls">
+      <button class="btn" id="demo" aria-pressed="false" hidden>Demo riff</button>
+      <button class="btn" id="silence">Silence</button>
+    </div>
+  </header>
+  <main class="face">
+    <section class="col" id="colL" aria-label="Left pillar"></section>
+    <div class="stage" id="stage">
+      <canvas id="tree" aria-label="The Tree of Life and its shadow. Drag across it to play."></canvas>
+      <div class="readout"><div class="now" id="now"></div><div class="hint" id="hint"></div></div>
+      <div class="wake" id="wake" hidden><div><button id="wakeBtn">Wake</button><p>Sound on · headphones recommended</p></div></div>
+    </div>
+    <section class="col" id="colR" aria-label="Right pillar"></section>
+  </main>
+  <footer><span id="where">One engine, one interface: the same page runs in the browser and inside the plug-in.</span><span class="tempo" id="oct"></span></footer>
+</div>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Bridge: the same page drives the WebAssembly engine (browser) or the plug-in (JUCE web view) ---------- */
+const juce = window.__JUCE__ && window.__JUCE__.backend;
+const Bridge = juce ? {
+  kind: 'plugin', ready: true,
+  send(m) { juce.emitEvent('god', m); },
+  start() { this.send({ t:'hello' }); },
+} : {
+  kind: 'web', ready: false, ac: null, node: null, analyser: null, bins: null, wave: null,
+  send(m) {
+    if (!this.node) return;
+    if (m.t === 'p') this.node.port.postMessage({ type:'param', id:m.id, value:m.v });
+    else if (m.t === 'on') this.node.port.postMessage({ type:'on', note:m.n, vel:m.v });
+    else if (m.t === 'off') this.node.port.postMessage({ type:'off', note:m.n });
+    else if (m.t === 'demo') this.node.port.postMessage({ type:'demo', on:m.on });
+    else if (m.t === 'panic') this.node.port.postMessage({ type:'panic' });
+  },
+  async start() {
+    if (this.ac) { if (this.ac.state !== 'running') await this.ac.resume(); return; }
+    const bytes = await (await fetch('god.wasm')).arrayBuffer();
+    this.ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint:'interactive' });
+    await this.ac.audioWorklet.addModule('god-worklet.js');
+    this.node = new AudioWorkletNode(this.ac, 'god-808', { numberOfInputs:0, outputChannelCount:[2] });
+    this.analyser = this.ac.createAnalyser(); this.analyser.fftSize = 2048; this.analyser.smoothingTimeConstant = .6;
+    this.bins = new Uint8Array(this.analyser.frequencyBinCount); this.wave = new Float32Array(this.analyser.fftSize);
+    this.node.connect(this.analyser); this.analyser.connect(this.ac.destination);
+    await new Promise(res => { this.node.port.onmessage = e => { if (e.data.type === 'ready') res(); }; this.node.port.postMessage({ type:'wasm', bytes }); });
+    try { await this.ac.resume(); } catch (e) {}
+    this.ready = true;
+  },
+  levels() {
+    if (!this.analyser) return null;
+    this.analyser.getByteFrequencyData(this.bins); this.analyser.getFloatTimeDomainData(this.wave);
+    const hz = this.ac.sampleRate / this.analyser.fftSize;
+    const band = (lo, hi) => { let s = 0, n = 0; for (let i = Math.max(1, Math.floor(lo / hz)); i <= Math.floor(hi / hz); i++) { s += this.bins[i]; n++; } return n ? s / n / 255 : 0; };
+    let pk = 0; for (let i = 0; i < this.wave.length; i++) pk = Math.max(pk, Math.abs(this.wave[i]));
+    return { sub: band(25, 100), mid: band(150, 3000), peak: pk };
+  },
+};
+
+/* ---------- Nodes. Ids match core/include/god/params.h; nodes without an id are asleep (not built yet). ---------- */
+function fmtPct(v) { return Math.round(v * 100) + '%'; }
+const NODES = [
+  { num:'I',    name:'Crown' },
+  { num:'II',   name:'Wisdom' },
+  { num:'III',  name:'Understanding', fn:'Body',    id:3, v:.80, info:'How long the 808 rings.',                          fmt:v => (.2 + v*v*4).toFixed(2) + ' s' },
+  { num:'IV',   name:'Mercy' },
+  { num:'V',    name:'Severity',      fn:'Leather', id:0, v:.50, info:'Grit on the 808 mids. The sub underneath stays clean.', fmt:fmtPct },
+  { num:'VI',   name:'Beauty' },
+  { num:'VII',  name:'Victory' },
+  { num:'VIII', name:'Splendour',     fn:'Glide',   id:2, v:.40, info:'Slide time. A slide never restarts the note.',      fmt:v => Math.round((.02 + v*v*.38) * 1000) + ' ms' },
+  { num:'IX',   name:'Foundation',    fn:'Sub',     id:1, v:.72, info:'Level of the clean mono sub.',                      fmt:v => (-24 + 24*v).toFixed(1) + ' dB' },
+  { num:'X',    name:'Kingdom' },
+];
+NODES.forEach(n => { n.live = n.id !== undefined; if (n.live) n.def = n.v; });
+const LIVE = NODES.map((n, i) => n.live ? i : -1).filter(i => i >= 0);
+const byParam = []; NODES.forEach((n, i) => { if (n.live) byParam[n.id] = i; });
+let sel = 4, hover = -1;
+
+const TP = [[0,0],[1,.9],[-1,.9],[1,2.25],[-1,2.25],[0,2.95],[1,3.95],[-1,3.95],[0,4.7],[0,5.8]];
+const DAAT = [0, 1.6];
+const PATHS = [[0,1],[0,2],[0,5],[1,2],[1,5],[1,3],[2,5],[2,4],[3,4],[3,5],[4,5],[3,6],[4,7],[5,6],[5,8],[5,7],[6,7],[6,8],[7,8],[6,9],[8,9],[7,9]];
+const ADJ = TP.map((_, i) => PATHS.map((p, k) => (p[0] === i || p[1] === i) ? k : -1).filter(k => k >= 0));
+const seed = PATHS.map(() => Math.random() * 10);
+const glow = new Float32Array(10);
+
+/* ---------- Big dials for the live nodes ---------- */
+const dials = {};
+function drawKnob(i) {
+  const d = dials[i], k = d.cx, c = d.cv, v = NODES[i].v, on = i === sel, S = c.width, r = S / 2, R = r * .94, a0 = Math.PI * .75, sw = Math.PI * 1.5;
+  k.clearRect(0, 0, S, S);
+  let g = k.createRadialGradient(r, r * .7, R * .1, r, r, R);
+  g.addColorStop(0, '#2b1e1c'); g.addColorStop(.7, '#120b0c'); g.addColorStop(1, '#050304');
+  k.fillStyle = g; k.beginPath(); k.arc(r, r, R, 0, Math.PI * 2); k.fill();
+  k.strokeStyle = 'rgba(234,220,196,.10)'; k.lineWidth = S * .01; k.stroke();
+  for (let t = 0; t <= 40; t++) {
+    const a = a0 + sw * t / 40, major = t % 10 === 0, lit = t / 40 <= v + 1e-6;
+    k.strokeStyle = lit ? (major ? 'rgba(255,179,77,.95)' : 'rgba(255,122,40,.75)') : (major ? 'rgba(234,220,196,.34)' : 'rgba(234,220,196,.14)');
+    k.lineWidth = S * (major ? .018 : .01);
+    k.beginPath(); k.moveTo(r + Math.cos(a) * R * .82, r + Math.sin(a) * R * .82); k.lineTo(r + Math.cos(a) * R * (major ? .96 : .9), r + Math.sin(a) * R * (major ? .96 : .9)); k.stroke();
+  }
+  k.save(); k.shadowColor = 'rgba(255,106,26,.9)'; k.shadowBlur = on ? S * .1 : S * .05;
+  k.strokeStyle = on ? '#ffb34d' : '#ff6a1a'; k.lineWidth = S * .026; k.lineCap = 'round';
+  k.beginPath(); k.arc(r, r, R * .73, a0, a0 + sw * Math.max(v, .002)); k.stroke(); k.restore();
+  const cr = R * .58; g = k.createRadialGradient(r - cr * .35, r - cr * .45, cr * .1, r, r, cr);
+  g.addColorStop(0, '#4b3d39'); g.addColorStop(.55, '#1d1516'); g.addColorStop(1, '#0a0607');
+  k.fillStyle = g; k.beginPath(); k.arc(r, r, cr, 0, Math.PI * 2); k.fill();
+  k.strokeStyle = 'rgba(234,220,196,.05)'; k.lineWidth = 1;
+  for (let m = 1; m < 6; m++) { k.beginPath(); k.arc(r, r, cr * m / 6, 0, Math.PI * 2); k.stroke(); }
+  const a = a0 + sw * v, px = Math.cos(a), py = Math.sin(a);
+  k.strokeStyle = '#ffb34d'; k.lineWidth = S * .026; k.lineCap = 'round';
+  k.beginPath(); k.moveTo(r + px * cr * .2, r + py * cr * .2); k.lineTo(r + px * cr * .92, r + py * cr * .92); k.stroke();
+  k.fillStyle = '#ffdcab'; k.beginPath(); k.arc(r + px * cr * .92, r + py * cr * .92, S * .018, 0, Math.PI * 2); k.fill();
+  d.val.textContent = NODES[i].fmt(v);
+  d.el.setAttribute('aria-valuenow', String(Math.round(v * 100))); d.el.setAttribute('aria-valuetext', NODES[i].fmt(v));
+}
+let tickAt = 0;
+function setNode(i, v, fromHost) {
+  const n = NODES[i]; if (!n.live) return;
+  v = clamp(v); if (Math.abs(v - n.v) < 1e-5 && fromHost) return;
+  n.v = v; drawKnob(i); glow[i] = Math.max(glow[i], .55);
+  if (i === sel) readout();
+  if (!fromHost) Bridge.send({ t:'p', id:n.id, v });
+}
+function select(i) {
+  if (!NODES[i].live || i === sel) return;
+  const old = sel; sel = i;
+  LIVE.forEach(j => dials[j].el.classList.toggle('on', j === sel));
+  drawKnob(old); drawKnob(sel); readout(); glow[i] = Math.max(glow[i], .5);
+}
+function readout() { const n = NODES[sel]; $('#now').innerHTML = `<b>${n.num}</b><i>${n.name}</i>${n.fn}: ${n.info} <span>${n.fmt(n.v)}</span>`; }
+function makeDial(i, parent) {
+  const n = NODES[i], el = document.createElement('div');
+  el.className = 'dial'; el.tabIndex = 0; el.setAttribute('role', 'slider'); el.setAttribute('aria-label', `${n.num} ${n.name}, ${n.fn}`);
+  el.setAttribute('aria-valuemin', '0'); el.setAttribute('aria-valuemax', '100');
+  el.innerHTML = `<canvas></canvas><span class="num">${n.num}</span><span class="name">${n.name}</span><span class="fn">${n.fn} · <span class="val"></span></span>`;
+  parent.appendChild(el);
+  const cv = el.querySelector('canvas');
+  dials[i] = { el, cv, cx:cv.getContext('2d'), val:el.querySelector('.val') };
+  let y0 = 0, v0 = 0, drag = false;
+  el.addEventListener('pointerdown', e => { select(i); drag = true; y0 = e.clientY; v0 = n.v; el.setPointerCapture(e.pointerId); Bridge.send({ t:'pb', id:n.id }); e.preventDefault(); });
+  el.addEventListener('pointermove', e => { if (drag) setNode(i, v0 + (y0 - e.clientY) / 200 * (e.shiftKey ? .25 : 1)); });
+  const end = () => { if (drag) Bridge.send({ t:'pe', id:n.id }); drag = false; };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  el.addEventListener('dblclick', () => { Bridge.send({ t:'pb', id:n.id }); setNode(i, n.def); Bridge.send({ t:'pe', id:n.id }); });
+  el.addEventListener('wheel', e => { e.preventDefault(); select(i); setNode(i, n.v - e.deltaY * .0012); }, { passive:false });
+  el.addEventListener('keydown', e => {
+    const s = e.shiftKey ? .1 : .02;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { setNode(i, n.v + s); e.preventDefault(); e.stopPropagation(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { setNode(i, n.v - s); e.preventDefault(); e.stopPropagation(); }
+  });
+}
+function asleepNote(parent, idx) {
+  const p = document.createElement('div'); p.className = 'asleep';
+  p.innerHTML = 'Asleep, not built yet<br>' + idx.map(i => `<b>${NODES[i].num}</b> ${NODES[i].name}`).join(' · ');
+  parent.appendChild(p);
+}
+[4, 7].forEach(i => makeDial(i, $('#colL'))); asleepNote($('#colL'), [0, 1, 3]);
+[2, 8].forEach(i => makeDial(i, $('#colR'))); asleepNote($('#colR'), [5, 6, 9]);
+function sizeKnobs() { const dpr = Math.min(devicePixelRatio || 1, 2); LIVE.forEach(i => { const d = dials[i], s = Math.round(d.cv.clientWidth * dpr) || 220; d.cv.width = d.cv.height = s; drawKnob(i); }); }
+LIVE.forEach(j => dials[j].el.classList.toggle('on', j === sel));
+readout();
+
+/* ---------- Notes: drag across the Tree (E Phrygian) or musical typing (chromatic, like the plug-in panel) ---------- */
+const DRAG_SCALE = [28, 29, 31, 33, 35, 36, 38];
+const TYPE_KEYS = 'awsedftgyhujkolp;';
+let octave = 2;
+const held = new Map();
+function noteOn(n) { Bridge.send({ t:'on', n, v:1 }); glow[8] = 1; burst(9, 3); }
+function noteOff(n) { Bridge.send({ t:'off', n }); }
+function octaveLabel() { const names = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'], base = octave * 12; $('#oct').textContent = `TYPING FROM ${names[base % 12]}${Math.floor(base / 12) - 1} · Z/X OCTAVE`; }
+addEventListener('keydown', async e => {
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === 'z' || k === 'x') { held.forEach(n => noteOff(n)); held.clear(); octave = clamp(octave + (k === 'x' ? 1 : -1), 0, 8); octaveLabel(); return; }
+  const i = TYPE_KEYS.indexOf(k); if (i < 0 || held.has(k)) return;
+  if (!Bridge.ready) await wake();
+  const n = octave * 12 + i; held.set(k, n); noteOn(n);
+});
+addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (held.has(k)) { noteOff(held.get(k)); held.delete(k); } });
+
+/* ---------- Stage ---------- */
+const stage = $('#stage'), cv = $('#tree'), g = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, hy = 0, sc = 1, ks = .36, cx0 = 0, T = 0, daatPulse = 0;
+const lv = { sub:0, mid:0, peak:0 };
+function layout() {
+  DPR = Math.min(devicePixelRatio || 1, 2); W = stage.clientWidth; H = stage.clientHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  hy = H * .68; cx0 = W / 2; sc = Math.min((hy - 34) / 5.8, (W * .4) / 2.4); ks = Math.min(.38, (H - hy - 16) / (5.8 * sc));
+}
+const UP = i => [cx0 + TP[i][0] * sc * 1.25, hy - (5.8 - TP[i][1]) * sc];
+const warp = y => Math.sin(y * .045 + T * .8) * (3 + lv.sub * 26) * (reduced ? .3 : 1);
+function DOWN(i) { const y = hy + (5.8 - TP[i][1]) * sc * ks; return [cx0 + TP[i][0] * sc * 1.25 * .9 + warp(y), y]; }
+function ctrl(a, b, s, amp) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+  const o1 = Math.sin(T * .9 + s) * amp + Math.sin(T * 2.3 + s * 1.7) * amp * .35, o2 = Math.sin(T * 1.1 + s * 2.1 + 1.3) * amp + Math.sin(T * 2.9 + s) * amp * .3;
+  return [a[0] + dx * .33 + nx * o1, a[1] + dy * .33 + ny * o1, a[0] + dx * .66 + nx * o2, a[1] + dy * .66 + ny * o2];
+}
+function bez(a, c, b, u) { const v = 1 - u; return [v*v*v*a[0] + 3*v*v*u*c[0] + 3*v*u*u*c[2] + u*u*u*b[0], v*v*v*a[1] + 3*v*v*u*c[1] + 3*v*u*u*c[3] + u*u*u*b[1]]; }
+function strand(a, b, s, amp) { const c = ctrl(a, b, s, amp); g.beginPath(); g.moveTo(a[0], a[1]); g.bezierCurveTo(c[0], c[1], c[2], c[3], b[0], b[1]); g.stroke(); }
+const parts = [];
+function burst(node, n) { for (let k = 0; k < n; k++) spawn(node, Math.random() < .35); }
+function spawn(node, shadow) {
+  if (parts.length > (reduced ? 30 : 140)) return;
+  const up = ADJ[node].filter(p => { const o = PATHS[p][0] === node ? PATHS[p][1] : PATHS[p][0]; return TP[o][1] < TP[node][1]; });
+  const list = up.length ? up : ADJ[node];
+  parts.push({ p:list[Math.floor(Math.random() * list.length)], from:node, u:0, sp:.5 + Math.random() * .9, life:1, shadow, prev:null });
+}
+let lastPeak = 0;
+function frame(now) {
+  T = now / 1000;
+  const L = Bridge.kind === 'web' ? Bridge.levels() : null;
+  if (L) { lv.sub += (L.sub - lv.sub) * .3; lv.mid += (L.mid - lv.mid) * .3; lv.peak = L.peak; }
+  if (lv.peak > lastPeak + .12) { glow[9] = Math.max(glow[9], .8); burst(9, 2); }
+  lastPeak = lv.peak * .96 + lastPeak * .04;
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
+  const tif = UP(5); g.lineWidth = 1;
+  for (let k = 1; k <= 7; k++) { g.strokeStyle = `rgba(234,220,196,${.045 - k * .004})`; g.beginPath(); g.arc(tif[0], tif[1], sc * .75 * k, 0, Math.PI * 2); g.stroke(); }
+  const wr = sc * 2.6, rot = reduced ? 0 : T * .05; g.strokeStyle = 'rgba(255,106,26,.16)';
+  for (let k = 0; k < 22; k++) { const a = rot + k / 22 * Math.PI * 2; g.beginPath(); g.moveTo(tif[0] + Math.cos(a) * wr, tif[1] + Math.sin(a) * wr); g.lineTo(tif[0] + Math.cos(a) * (wr + 7), tif[1] + Math.sin(a) * (wr + 7)); g.stroke(); }
+  g.strokeStyle = 'rgba(234,220,196,.24)'; g.beginPath(); g.moveTo(0, hy + .5); g.lineTo(W, hy + .5); g.stroke();
+  g.strokeStyle = 'rgba(234,220,196,.12)'; for (let x = 12; x < W; x += 24) { g.beginPath(); g.moveTo(x, hy - 3); g.lineTo(x, hy + 3); g.stroke(); }
+  g.font = '600 9px "Avenir Next Condensed","Avenir Next",Arial,sans-serif'; g.fillStyle = 'rgba(234,220,196,.42)';
+  g.textAlign = 'left'; g.fillText('AS ABOVE', 12, hy - 8); g.textAlign = 'right'; g.fillText('SO BELOW', W - 12, hy + 16);
+
+  const amp = (5 + lv.mid * 22) * (reduced ? .25 : 1), ampD = (8 + lv.sub * 34) * (reduced ? .25 : 1);
+  g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+  const D = TP.map((_, i) => DOWN(i));
+  PATHS.forEach((p, k) => {
+    const a = D[p[0]], b = D[p[1]], depth = ((a[1] + b[1]) / 2 - hy) / Math.max(1, H - hy), al = (.5 - depth * .38) * (.7 + lv.sub * 1.2);
+    g.strokeStyle = `rgba(138,26,7,${al * .5})`; g.lineWidth = 6; strand(a, b, seed[k] + 3, ampD);
+    g.strokeStyle = `rgba(255,90,20,${al * .22})`; g.lineWidth = 1.2; strand(a, b, seed[k] + 5, ampD * 1.3);
+  });
+  D.forEach((q, i) => { g.fillStyle = `rgba(160,34,8,${.25 + glow[i] * .4})`; g.beginPath(); g.arc(q[0], q[1], 2.5 + glow[i] * 3, 0, Math.PI * 2); g.fill(); });
+
+  const P = TP.map((_, i) => UP(i));
+  PATHS.forEach((p, k) => {
+    const a = P[p[0]], b = P[p[1]], na = NODES[p[0]], nb = NODES[p[1]];
+    const hl = p[0] === sel || p[1] === sel || p[0] === hover || p[1] === hover;
+    const awake = (na.live ? .5 : .15) + (nb.live ? .5 : .15);
+    const life = (.35 + awake * .45 + (glow[p[0]] + glow[p[1]]) * .25) * (.8 + lv.peak * .6);
+    g.strokeStyle = `rgba(255,106,26,${(.035 + (hl ? .06 : 0)) * life})`; g.lineWidth = 10; strand(a, b, seed[k], amp * .8);
+    g.strokeStyle = hl ? `rgba(255,179,77,${.75 * life})` : `rgba(255,106,26,${.5 * life})`; g.lineWidth = hl ? 2.2 : 1.7; strand(a, b, seed[k], amp);
+    g.strokeStyle = `rgba(255,140,60,${.28 * life})`; g.lineWidth = .9; strand(a, b, seed[k] + 2.1, amp * 1.4);
+  });
+  for (let n = parts.length - 1; n >= 0; n--) {
+    const q = parts[n], p = PATHS[q.p], fromA = p[0] === q.from, a = q.shadow ? D[p[0]] : P[p[0]], b = q.shadow ? D[p[1]] : P[p[1]];
+    q.u += q.sp * .016 * (1 + lv.mid);
+    const pos = bez(a, ctrl(a, b, seed[q.p] + (q.shadow ? 3 : 0), q.shadow ? ampD : amp), b, clamp(fromA ? q.u : 1 - q.u));
+    if (q.prev) { g.strokeStyle = q.shadow ? `rgba(255,80,20,${.35 * q.life})` : `rgba(255,200,130,${.85 * q.life})`; g.lineWidth = q.shadow ? 1.2 : 1.8; g.beginPath(); g.moveTo(q.prev[0], q.prev[1]); g.lineTo(pos[0], pos[1]); g.stroke(); }
+    q.prev = pos;
+    if (q.u >= 1) {
+      const to = fromA ? p[1] : p[0]; if (!q.shadow) glow[to] = Math.max(glow[to], .35);
+      q.life *= .82; q.u = 0; q.prev = null;
+      const up = ADJ[to].filter(k => { const o = PATHS[k][0] === to ? PATHS[k][1] : PATHS[k][0]; return TP[o][1] < TP[to][1]; });
+      if (!up.length || q.life < .25) { parts.splice(n, 1); continue; }
+      q.p = up[Math.floor(Math.random() * up.length)]; q.from = to;
+    }
+  }
+  const r = Math.max(5, sc * .085);
+  P.forEach((pt, i) => {
+    const n = NODES[i], v = n.live ? n.v : 0, gl = glow[i], on = i === sel || i === hover;
+    if (n.live) {
+      const hr = r * (3 + gl * 1.6), hg = g.createRadialGradient(pt[0], pt[1], 0, pt[0], pt[1], hr);
+      hg.addColorStop(0, `rgba(255,150,60,${.16 + v * .2 + gl * .35})`); hg.addColorStop(1, 'rgba(255,106,26,0)');
+      g.fillStyle = hg; g.beginPath(); g.arc(pt[0], pt[1], hr, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(234,220,196,.14)'; g.lineWidth = 1; g.beginPath(); g.arc(pt[0], pt[1], r * 1.75, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = on ? 'rgba(255,190,100,.95)' : 'rgba(255,106,26,.8)'; g.lineWidth = on ? 2.4 : 1.8;
+      g.beginPath(); g.arc(pt[0], pt[1], r * 1.75, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(v, .01)); g.stroke();
+    }
+  });
+  g.globalCompositeOperation = 'source-over';
+  P.forEach((pt, i) => {
+    const n = NODES[i], gl = glow[i], side = TP[i][0] < 0 ? -1 : 1;
+    if (n.live) {
+      const cg = g.createRadialGradient(pt[0] - r * .3, pt[1] - r * .3, 0, pt[0], pt[1], r);
+      cg.addColorStop(0, '#ffd29a'); cg.addColorStop(.5, `rgba(255,${110 + gl * 60},30,1)`); cg.addColorStop(1, '#6a1a06');
+      g.fillStyle = cg; g.beginPath(); g.arc(pt[0], pt[1], r * (.8 + n.v * .25 + gl * .15), 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#0a0607'; g.beginPath(); g.arc(pt[0], pt[1], r * (.32 - gl * .12), 0, Math.PI * 2); g.fill();
+    } else {
+      g.setLineDash([2, 3]); g.strokeStyle = `rgba(234,220,196,${.22 + gl * .3})`; g.lineWidth = 1;
+      g.beginPath(); g.arc(pt[0], pt[1], r * .75, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+    }
+    g.font = `600 ${Math.max(9, Math.round(sc * .09))}px "Avenir Next Condensed","Avenir Next",Arial,sans-serif`;
+    g.textAlign = side < 0 ? 'right' : 'left';
+    g.fillStyle = i === sel ? 'rgba(255,190,110,.95)' : (n.live ? 'rgba(234,220,196,.6)' : 'rgba(234,220,196,.25)');
+    g.fillText(n.num, pt[0] + side * r * 2.5, pt[1] + 3);
+    if (i === sel || i === hover) {
+      g.font = `italic ${Math.max(14, Math.round(sc * .18))}px Didot,"Bodoni 72",Georgia,serif`; g.fillStyle = n.live ? 'rgba(234,220,196,.9)' : 'rgba(234,220,196,.45)';
+      g.fillText(n.live ? n.name : n.name + ' · asleep', pt[0] + side * r * 2.5, pt[1] + 3 + Math.max(14, sc * .18));
+    }
+  });
+  const dp = [cx0, hy - (5.8 - DAAT[1]) * sc];
+  g.setLineDash([2, 4]); g.strokeStyle = `rgba(234,220,196,${.25 + Math.sin(T * 1.3) * .1 + daatPulse * .5})`; g.lineWidth = 1;
+  g.beginPath(); g.arc(dp[0], dp[1], r * 1.2, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+  daatPulse *= .93; for (let i = 0; i < 10; i++) glow[i] *= .93;
+  requestAnimationFrame(frame);
+}
+function local(e) { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }
+function hitNode(p) {
+  const r = Math.max(14, sc * .2);
+  for (let i = 0; i < 10; i++) { const q = UP(i); if (Math.hypot(q[0] - p[0], q[1] - p[1]) < r) return i; }
+  const dp = [cx0, hy - (5.8 - DAAT[1]) * sc]; if (Math.hypot(dp[0] - p[0], dp[1] - p[1]) < r) return 'daat';
+  return null;
+}
+let dragging = false, dragNote = -1;
+const degAt = p => DRAG_SCALE[Math.min(6, Math.floor(clamp(p[0] / W) * 7))];
+cv.addEventListener('pointerdown', async e => {
+  const p = local(e), h = hitNode(p);
+  if (h === 'daat') { daatPulse = 1; burst(5, 16); return; }
+  if (h !== null) { if (NODES[h].live) select(h); else glow[h] = 1; return; }
+  if (!Bridge.ready) await wake();
+  cv.setPointerCapture(e.pointerId); dragging = true; dragNote = degAt(p); noteOn(dragNote);
+  if (p[1] < hy) setNode(4, 1 - p[1] / hy);
+});
+cv.addEventListener('pointermove', e => {
+  const p = local(e);
+  if (dragging) {
+    const n = degAt(p);
+    if (n !== dragNote) { noteOn(n); noteOff(dragNote); dragNote = n; }
+    if (p[1] < hy) setNode(4, 1 - p[1] / hy);
+    return;
+  }
+  const h = hitNode(p); hover = h === null ? -1 : h; cv.style.cursor = h === null ? 'crosshair' : 'pointer';
+});
+const endDrag = () => { if (dragging) noteOff(dragNote); dragging = false; dragNote = -1; };
+cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+
+/* ---------- Host → page (plug-in): parameter values and output levels, 30 times a second ---------- */
+if (juce) juce.addEventListener('godState', s => {
+  if (!s) return;
+  if (s.p) s.p.forEach((v, id) => { const i = byParam[id]; if (i !== undefined && !dials[i].el.matches(':active')) setNode(i, v, true); });
+  lv.sub += ((s.sub || 0) - lv.sub) * .4; lv.mid += ((s.mid || 0) - lv.mid) * .4; lv.peak = s.peak || 0;
+});
+
+/* ---------- Waking (browser only: audio needs a click) ---------- */
+async function wake() {
+  if (Bridge.ready) return;
+  await Bridge.start();
+  LIVE.forEach(i => Bridge.send({ t:'p', id:NODES[i].id, v:NODES[i].v }));
+  $('#wake').hidden = true; $('#demo').hidden = false;
+  for (let i = 0; i < 10; i++) glow[i] = NODES[i].live ? 1 : .4;
+  burst(9, 14);
+}
+$('#wakeBtn').addEventListener('click', wake);
+$('#demo').addEventListener('click', () => { const on = $('#demo').getAttribute('aria-pressed') !== 'true'; $('#demo').setAttribute('aria-pressed', String(on)); Bridge.send({ t:'demo', on }); });
+$('#silence').addEventListener('click', () => {
+  $('#demo').setAttribute('aria-pressed', 'false'); Bridge.send({ t:'panic' });
+  held.clear(); dragging = false; dragNote = -1;
+});
+
+$('#hint').textContent = 'Drag the Tree to play · A–K + W–U type notes · hold one, press another to slide';
+if (Bridge.kind === 'web') { $('#wake').hidden = false; $('#where').textContent = 'The real GOD engine (C++ compiled to WebAssembly), running in your browser.'; }
+else { $('#where').textContent = 'The real GOD engine inside the plug-in. Click the Tree once if typed notes don’t play.'; Bridge.start(); }
+octaveLabel(); layout(); sizeKnobs();
+new ResizeObserver(layout).observe(stage); addEventListener('resize', sizeKnobs);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
