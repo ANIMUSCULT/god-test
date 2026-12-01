@@ -43,9 +43,9 @@ h1{font-family:var(--f-display);font-weight:500;font-size:26px;letter-spacing:.5
 .wake{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 50%,rgba(9,6,10,.2),rgba(9,6,10,.78))}
 .wake button{font-family:var(--f-display);font-weight:600;font-size:13px;letter-spacing:.6em;padding:22px 26px 22px 34px;color:var(--bone);background:radial-gradient(circle at 50% 35%,#2a1712,#0c0708 70%);border:1px solid rgba(255,106,26,.55);border-radius:999px;cursor:pointer;box-shadow:0 0 60px rgba(255,106,26,.28);text-transform:uppercase}
 .wake p{margin:14px 0 0;text-align:center;color:var(--ash);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase}
-.dial{display:grid;justify-items:center;gap:2px;padding:8px 6px;border-radius:4px;border:1px solid transparent;cursor:ns-resize;touch-action:none}
-.dial.on{border-color:rgba(255,106,26,.3);background:radial-gradient(80% 70% at 50% 40%,rgba(255,106,26,.08),transparent)}
-.dial canvas{width:150px;height:150px;max-width:100%}
+.dial{display:grid;justify-items:center;gap:2px;padding:4px;cursor:ns-resize;touch-action:none}
+.dial canvas{width:172px;height:172px;max-width:100%;transition:filter .3s}
+.dial.on canvas{filter:drop-shadow(0 0 16px rgba(255,106,26,.22))}
 .dial .num{font-family:var(--f-display);font-weight:600;font-size:10px;letter-spacing:.3em;color:var(--ember)}
 .dial .name{font-family:var(--f-name);font-style:italic;font-size:21px;line-height:1.05}
 .dial .fn{font-size:10px;letter-spacing:.18em;color:var(--ash);text-transform:uppercase}
@@ -57,7 +57,7 @@ footer .tempo{font-family:var(--f-display);font-weight:600;letter-spacing:.24em;
 @media (max-width:900px){
   body{overflow:auto} .app{height:auto;min-height:100%}
   .face{grid-template-columns:1fr 1fr} .stage{grid-column:1/-1;order:-1;height:60vh;min-height:340px}
-  .dial canvas{width:110px;height:110px} .readout .hint{display:none}
+  .dial canvas{width:128px;height:128px} .readout .hint{display:none}
 }
 </style>
 </head>
@@ -67,6 +67,7 @@ footer .tempo{font-family:var(--f-display);font-weight:600;letter-spacing:.24em;
     <div class="mark"><h1>GOD</h1><div class="cat"><b>The Tree</b> · ANM-001 · As above, so below</div></div>
     <div class="controls">
       <button class="btn" id="demo" aria-pressed="false" hidden>Demo riff</button>
+      <button class="btn" id="clicks" aria-pressed="true" title="Detent clicks (interface sound only)">Clicks</button>
       <button class="btn" id="silence">Silence</button>
     </div>
   </header>
@@ -153,49 +154,126 @@ const ADJ = TP.map((_, i) => PATHS.map((p, k) => (p[0] === i || p[1] === i) ? k 
 const seed = PATHS.map(() => Math.random() * 10);
 const glow = new Float32Array(10);
 
-/* ---------- Big dials for the live nodes ---------- */
+/* ---------- Heavy analog dials: leather pods, 80s gauge faces, knurled chrome knobs with detents ---------- */
+const DETENTS = 40;                       // 41 positions, 2.5% each
+const leather = (() => {                  // black leather grain, generated once
+  const c = document.createElement('canvas'); c.width = c.height = 256; const k = c.getContext('2d');
+  k.fillStyle = '#130d0e'; k.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2600; i++) {
+    const x = Math.random() * 256, y = Math.random() * 256, r = 1 + Math.random() * 3.2;
+    k.fillStyle = Math.random() < .55 ? `rgba(0,0,0,${.18 + Math.random() * .25})` : `rgba(96,66,54,${.05 + Math.random() * .08})`;
+    k.beginPath(); k.ellipse(x, y, r, r * (.6 + Math.random() * .6), Math.random() * Math.PI, 0, Math.PI * 2); k.fill();
+  }
+  const im = k.getImageData(0, 0, 256, 256), d = im.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - .5) * 14; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  k.putImageData(im, 0, 0); return c;
+})();
 const dials = {};
 function drawKnob(i) {
-  const d = dials[i], k = d.cx, c = d.cv, v = NODES[i].v, on = i === sel, S = c.width, r = S / 2, R = r * .94, a0 = Math.PI * .75, sw = Math.PI * 1.5;
+  const d = dials[i], k = d.cx, S = d.cv.width, v = clamp(d.shown, -.01, 1.01), on = i === sel;
+  const a0 = Math.PI * .75, sw = Math.PI * 1.5, ang = a0 + sw * v, grain = d.grain || (d.grain = k.createPattern(leather, 'repeat'));
   k.clearRect(0, 0, S, S);
-  let g = k.createRadialGradient(r, r * .7, R * .1, r, r, R);
-  g.addColorStop(0, '#2b1e1c'); g.addColorStop(.7, '#120b0c'); g.addColorStop(1, '#050304');
-  k.fillStyle = g; k.beginPath(); k.arc(r, r, R, 0, Math.PI * 2); k.fill();
-  k.strokeStyle = 'rgba(234,220,196,.10)'; k.lineWidth = S * .01; k.stroke();
-  for (let t = 0; t <= 40; t++) {
-    const a = a0 + sw * t / 40, major = t % 10 === 0, lit = t / 40 <= v + 1e-6;
-    k.strokeStyle = lit ? (major ? 'rgba(255,179,77,.95)' : 'rgba(255,122,40,.75)') : (major ? 'rgba(234,220,196,.34)' : 'rgba(234,220,196,.14)');
-    k.lineWidth = S * (major ? .018 : .01);
-    k.beginPath(); k.moveTo(r + Math.cos(a) * R * .82, r + Math.sin(a) * R * .82); k.lineTo(r + Math.cos(a) * R * (major ? .96 : .9), r + Math.sin(a) * R * (major ? .96 : .9)); k.stroke();
+  // pod: a wedge-cornered leather plate with stitching
+  const ch = S * .13, m = S * .012;
+  const pod = inset => { k.beginPath(); k.moveTo(m + inset + ch, m + inset); k.lineTo(S - m - inset, m + inset); k.lineTo(S - m - inset, S - m - inset - ch);
+    k.lineTo(S - m - inset - ch, S - m - inset); k.lineTo(m + inset, S - m - inset); k.lineTo(m + inset, m + inset + ch); k.closePath(); };
+  k.save(); k.shadowColor = 'rgba(0,0,0,.75)'; k.shadowBlur = S * .05; k.shadowOffsetY = S * .02; pod(0); k.fillStyle = grain; k.fill(); k.restore();
+  let g = k.createRadialGradient(S * .32, S * .22, S * .05, S * .5, S * .55, S * .8);
+  g.addColorStop(0, 'rgba(255,236,214,.08)'); g.addColorStop(1, 'rgba(0,0,0,.38)'); k.fillStyle = g; pod(0); k.fill();
+  k.strokeStyle = 'rgba(255,226,196,.09)'; k.lineWidth = S * .006; pod(S * .004); k.stroke();
+  k.setLineDash([S * .022, S * .016]); k.strokeStyle = 'rgba(214,120,52,.55)'; k.lineWidth = S * .008; pod(S * .048); k.stroke(); k.setLineDash([]);
+  // gauge face with chrome bezel
+  const cx = S / 2, cy = S * .51, R = S * .40;
+  g = k.createRadialGradient(cx, cy - R * .4, R * .1, cx, cy, R); g.addColorStop(0, '#17110f'); g.addColorStop(1, '#030202');
+  k.fillStyle = g; k.beginPath(); k.arc(cx, cy, R, 0, Math.PI * 2); k.fill();
+  g = k.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+  g.addColorStop(0, '#eee8de'); g.addColorStop(.32, '#5f5853'); g.addColorStop(.52, '#dcd5ca'); g.addColorStop(1, '#2f2b29');
+  k.strokeStyle = g; k.lineWidth = S * .024; k.beginPath(); k.arc(cx, cy, R, 0, Math.PI * 2); k.stroke();
+  for (let t = 0; t <= DETENTS; t++) {
+    const a = a0 + sw * t / DETENTS, major = t % 4 === 0, lit = t / DETENTS <= v + 1e-6, fl = t === d.step ? d.flash : 0;
+    k.strokeStyle = lit ? `rgba(255,${major ? 172 : 122},${major ? 72 : 40},${.72 + fl * .28})` : `rgba(234,220,196,${major ? .42 : .16})`;
+    k.lineWidth = S * (major ? .012 : .006) * (1 + fl * .6);
+    const r1 = R * (major ? .80 : .86), r2 = R * .95;
+    k.beginPath(); k.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); k.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); k.stroke();
   }
-  k.save(); k.shadowColor = 'rgba(255,106,26,.9)'; k.shadowBlur = on ? S * .1 : S * .05;
-  k.strokeStyle = on ? '#ffb34d' : '#ff6a1a'; k.lineWidth = S * .026; k.lineCap = 'round';
-  k.beginPath(); k.arc(r, r, R * .73, a0, a0 + sw * Math.max(v, .002)); k.stroke(); k.restore();
-  const cr = R * .58; g = k.createRadialGradient(r - cr * .35, r - cr * .45, cr * .1, r, r, cr);
-  g.addColorStop(0, '#4b3d39'); g.addColorStop(.55, '#1d1516'); g.addColorStop(1, '#0a0607');
-  k.fillStyle = g; k.beginPath(); k.arc(r, r, cr, 0, Math.PI * 2); k.fill();
-  k.strokeStyle = 'rgba(234,220,196,.05)'; k.lineWidth = 1;
-  for (let m = 1; m < 6; m++) { k.beginPath(); k.arc(r, r, cr * m / 6, 0, Math.PI * 2); k.stroke(); }
-  const a = a0 + sw * v, px = Math.cos(a), py = Math.sin(a);
-  k.strokeStyle = '#ffb34d'; k.lineWidth = S * .026; k.lineCap = 'round';
-  k.beginPath(); k.moveTo(r + px * cr * .2, r + py * cr * .2); k.lineTo(r + px * cr * .92, r + py * cr * .92); k.stroke();
-  k.fillStyle = '#ffdcab'; k.beginPath(); k.arc(r + px * cr * .92, r + py * cr * .92, S * .018, 0, Math.PI * 2); k.fill();
-  d.val.textContent = NODES[i].fmt(v);
-  d.el.setAttribute('aria-valuenow', String(Math.round(v * 100))); d.el.setAttribute('aria-valuetext', NODES[i].fmt(v));
+  k.font = `600 ${Math.round(S * .05)}px "Avenir Next Condensed","Avenir Next",Arial,sans-serif`; k.textAlign = 'center'; k.textBaseline = 'middle';
+  for (let t = 0; t <= 10; t++) { const a = a0 + sw * t / 10; k.fillStyle = t / 10 <= v + 1e-6 ? 'rgba(255,170,92,.95)' : 'rgba(234,220,196,.42)'; k.fillText(String(t), cx + Math.cos(a) * R * .70, cy + Math.sin(a) * R * .70); }
+  // gauge needle
+  k.save(); k.shadowColor = 'rgba(255,106,26,.95)'; k.shadowBlur = S * (.025 + d.flash * .05 + (on ? .02 : 0));
+  k.strokeStyle = '#ff6a1a'; k.lineWidth = S * .013; k.lineCap = 'round';
+  k.beginPath(); k.moveTo(cx + Math.cos(ang) * R * .60, cy + Math.sin(ang) * R * .60); k.lineTo(cx + Math.cos(ang) * R * .97, cy + Math.sin(ang) * R * .97); k.stroke(); k.restore();
+  // the knob: knurled chrome skirt, leather grip, stitch ring, chrome cap, engraved line — all turn together
+  const KR = R * .56, light = -Math.PI * .75;
+  k.save(); k.shadowColor = 'rgba(0,0,0,.85)'; k.shadowBlur = S * .05; k.shadowOffsetY = S * .022;
+  k.fillStyle = '#0a0808'; k.beginPath(); k.arc(cx, cy, KR, 0, Math.PI * 2); k.fill(); k.restore();
+  k.lineWidth = S * .009;
+  for (let q = 0; q < 72; q++) {
+    const a = ang + q / 72 * Math.PI * 2, l = .5 + .5 * Math.cos(a - light), c = Math.round(28 + 200 * l * l);
+    k.strokeStyle = `rgb(${c},${c - 6},${c - 14})`;
+    k.beginPath(); k.moveTo(cx + Math.cos(a) * KR * .84, cy + Math.sin(a) * KR * .84); k.lineTo(cx + Math.cos(a) * KR * .99, cy + Math.sin(a) * KR * .99); k.stroke();
+  }
+  k.save(); k.beginPath(); k.arc(cx, cy, KR * .82, 0, Math.PI * 2); k.clip();
+  k.translate(cx, cy); k.rotate(ang); k.fillStyle = grain; k.fillRect(-KR, -KR, KR * 2, KR * 2); k.restore();
+  g = k.createRadialGradient(cx - KR * .35, cy - KR * .45, KR * .05, cx, cy, KR * .85);
+  g.addColorStop(0, 'rgba(255,236,214,.16)'); g.addColorStop(.6, 'rgba(0,0,0,.1)'); g.addColorStop(1, 'rgba(0,0,0,.55)');
+  k.fillStyle = g; k.beginPath(); k.arc(cx, cy, KR * .82, 0, Math.PI * 2); k.fill();
+  k.save(); k.translate(cx, cy); k.rotate(ang); k.setLineDash([S * .017, S * .012]); k.strokeStyle = 'rgba(214,120,52,.62)'; k.lineWidth = S * .007;
+  k.beginPath(); k.arc(0, 0, KR * .66, 0, Math.PI * 2); k.stroke(); k.restore(); k.setLineDash([]);
+  g = k.createRadialGradient(cx - KR * .1, cy - KR * .14, KR * .02, cx, cy, KR * .3);
+  g.addColorStop(0, '#f6f1e8'); g.addColorStop(.5, '#8f8881'); g.addColorStop(1, '#2a2624');
+  k.fillStyle = g; k.beginPath(); k.arc(cx, cy, KR * .3, 0, Math.PI * 2); k.fill();
+  k.strokeStyle = 'rgba(0,0,0,.25)'; k.lineWidth = 1;
+  for (let q = 1; q < 4; q++) { k.beginPath(); k.arc(cx, cy, KR * .3 * q / 4, 0, Math.PI * 2); k.stroke(); }
+  k.strokeStyle = 'rgba(234,220,196,.92)'; k.lineWidth = S * .012; k.lineCap = 'round';
+  k.beginPath(); k.moveTo(cx + Math.cos(ang) * KR * .36, cy + Math.sin(ang) * KR * .36); k.lineTo(cx + Math.cos(ang) * KR * .78, cy + Math.sin(ang) * KR * .78); k.stroke();
 }
-let tickAt = 0;
-function setNode(i, v, fromHost) {
+
+/* Detent feedback: a mechanical click (interface sound only, never recorded) and a real trackpad tap in the plug-in. */
+let clicksOn = true;
+try { clicksOn = localStorage.getItem('god.clicks') !== '0'; } catch (e) {}
+let uiAc = null, uiNoise = null, lastTick = 0;
+function detentFeedback(soft) {
+  const now = performance.now(); if (now - lastTick < 16) return; lastTick = now;
+  if (Bridge.kind === 'plugin') Bridge.send({ t:'tick' }); else if (navigator.vibrate) navigator.vibrate(4);
+  if (!clicksOn) return;
+  try {
+    if (!uiAc) {
+      uiAc = new (window.AudioContext || window.webkitAudioContext)({ latencyHint:'interactive' });
+      uiNoise = uiAc.createBuffer(1, uiAc.sampleRate * .05, uiAc.sampleRate);
+      const nd = uiNoise.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    }
+    if (uiAc.state !== 'running') uiAc.resume();
+    const t = uiAc.currentTime + .002, lvl = soft ? .45 : 1, wob = 1 + (Math.random() - .5) * .08, out = uiAc.createGain();
+    out.gain.value = .32 * lvl; out.connect(uiAc.destination);
+    const n = uiAc.createBufferSource(), bp = uiAc.createBiquadFilter(), ng = uiAc.createGain();
+    n.buffer = uiNoise; bp.type = 'bandpass'; bp.frequency.value = 2600 * wob; bp.Q.value = 1.3;
+    ng.gain.setValueAtTime(.55, t); ng.gain.exponentialRampToValueAtTime(.001, t + .004);
+    n.connect(bp); bp.connect(ng); ng.connect(out); n.start(t, Math.random() * .03, .01);
+    const th = uiAc.createOscillator(), tg = uiAc.createGain();
+    th.frequency.setValueAtTime(165 * wob, t); th.frequency.exponentialRampToValueAtTime(95, t + .02);
+    tg.gain.setValueAtTime(.5, t); tg.gain.exponentialRampToValueAtTime(.001, t + .024);
+    th.connect(tg); tg.connect(out); th.start(t); th.stop(t + .03);
+    const pi = uiAc.createOscillator(), pg = uiAc.createGain();
+    pi.frequency.value = 3700 * wob; pg.gain.setValueAtTime(.08, t); pg.gain.exponentialRampToValueAtTime(.0005, t + .007);
+    pi.connect(pg); pg.connect(out); pi.start(t); pi.stop(t + .012);
+  } catch (e) {}
+}
+
+function setNode(i, v, fromHost, quiet) {
   const n = NODES[i]; if (!n.live) return;
-  v = clamp(v); if (Math.abs(v - n.v) < 1e-5 && fromHost) return;
-  n.v = v; drawKnob(i); glow[i] = Math.max(glow[i], .55);
+  v = clamp(v); if (Math.abs(v - n.v) < 1e-6) return;
+  n.v = v; glow[i] = Math.max(glow[i], .55);
+  const d = dials[i], step = Math.round(v * DETENTS);
+  if (step !== d.step) { d.step = step; if (!fromHost && !quiet) { d.flash = 1; detentFeedback(false); } }
+  d.val.textContent = n.fmt(v);
+  d.el.setAttribute('aria-valuenow', String(Math.round(v * 100))); d.el.setAttribute('aria-valuetext', n.fmt(v));
   if (i === sel) readout();
   if (!fromHost) Bridge.send({ t:'p', id:n.id, v });
 }
 function select(i) {
   if (!NODES[i].live || i === sel) return;
-  const old = sel; sel = i;
-  LIVE.forEach(j => dials[j].el.classList.toggle('on', j === sel));
-  drawKnob(old); drawKnob(sel); readout(); glow[i] = Math.max(glow[i], .5);
+  sel = i; LIVE.forEach(j => { dials[j].el.classList.toggle('on', j === sel); dials[j].flash = Math.max(dials[j].flash, .001); });
+  readout(); glow[i] = Math.max(glow[i], .5);
 }
 function readout() { const n = NODES[sel]; $('#now').innerHTML = `<b>${n.num}</b><i>${n.name}</i>${n.fn}: ${n.info} <span>${n.fmt(n.v)}</span>`; }
 function makeDial(i, parent) {
@@ -205,18 +283,34 @@ function makeDial(i, parent) {
   el.innerHTML = `<canvas></canvas><span class="num">${n.num}</span><span class="name">${n.name}</span><span class="fn">${n.fn} · <span class="val"></span></span>`;
   parent.appendChild(el);
   const cv = el.querySelector('canvas');
-  dials[i] = { el, cv, cx:cv.getContext('2d'), val:el.querySelector('.val') };
-  let y0 = 0, v0 = 0, drag = false;
+  const d = dials[i] = { el, cv, cx:cv.getContext('2d'), val:el.querySelector('.val'), shown:n.v, vel:0, flash:0, step:Math.round(n.v * DETENTS) };
+  d.val.textContent = n.fmt(n.v);
+  let y0 = 0, v0 = 0, drag = false, wheelAcc = 0;
   el.addEventListener('pointerdown', e => { select(i); drag = true; y0 = e.clientY; v0 = n.v; el.setPointerCapture(e.pointerId); Bridge.send({ t:'pb', id:n.id }); e.preventDefault(); });
-  el.addEventListener('pointermove', e => { if (drag) setNode(i, v0 + (y0 - e.clientY) / 200 * (e.shiftKey ? .25 : 1)); });
+  el.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const fine = e.shiftKey, raw = v0 + (y0 - e.clientY) / (fine ? 1400 : 320);   // heavy: about 8 px of travel per detent
+    setNode(i, fine ? Math.round(raw * 400) / 400 : Math.round(raw * DETENTS) / DETENTS);
+  });
   const end = () => { if (drag) Bridge.send({ t:'pe', id:n.id }); drag = false; };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   el.addEventListener('dblclick', () => { Bridge.send({ t:'pb', id:n.id }); setNode(i, n.def); Bridge.send({ t:'pe', id:n.id }); });
-  el.addEventListener('wheel', e => { e.preventDefault(); select(i); setNode(i, n.v - e.deltaY * .0012); }, { passive:false });
+  el.addEventListener('wheel', e => {
+    e.preventDefault(); select(i); wheelAcc += e.deltaY;
+    while (Math.abs(wheelAcc) >= 14) { const dir = wheelAcc > 0 ? -1 : 1; wheelAcc -= -dir * 14; setNode(i, Math.round(n.v * DETENTS + dir) / DETENTS); }
+  }, { passive:false });
   el.addEventListener('keydown', e => {
-    const s = e.shiftKey ? .1 : .02;
-    if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { setNode(i, n.v + s); e.preventDefault(); e.stopPropagation(); }
-    if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { setNode(i, n.v - s); e.preventDefault(); e.stopPropagation(); }
+    const s = e.shiftKey ? 4 : 1;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { setNode(i, Math.round(n.v * DETENTS + s) / DETENTS); e.preventDefault(); e.stopPropagation(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { setNode(i, Math.round(n.v * DETENTS - s) / DETENTS); e.preventDefault(); e.stopPropagation(); }
+  });
+}
+function animateDials() {   // a little mass and spring: the needle snaps to each detent with a tiny bounce
+  LIVE.forEach(i => {
+    const d = dials[i], target = NODES[i].v;
+    if (Math.abs(target - d.shown) < 2e-4 && Math.abs(d.vel) < 2e-4 && d.flash < .01) { if (d.flash) { d.flash = 0; drawKnob(i); } return; }
+    if (reduced) { d.shown = target; d.vel = 0; } else { d.vel = d.vel * .5 + (target - d.shown) * .42; d.shown += d.vel; }
+    d.flash *= .86; drawKnob(i);
   });
 }
 function asleepNote(parent, idx) {
@@ -226,7 +320,7 @@ function asleepNote(parent, idx) {
 }
 [4, 7].forEach(i => makeDial(i, $('#colL'))); asleepNote($('#colL'), [0, 1, 3]);
 [2, 8].forEach(i => makeDial(i, $('#colR'))); asleepNote($('#colR'), [5, 6, 9]);
-function sizeKnobs() { const dpr = Math.min(devicePixelRatio || 1, 2); LIVE.forEach(i => { const d = dials[i], s = Math.round(d.cv.clientWidth * dpr) || 220; d.cv.width = d.cv.height = s; drawKnob(i); }); }
+function sizeKnobs() { const dpr = Math.min(devicePixelRatio || 1, 2); LIVE.forEach(i => { const d = dials[i], s = Math.round(d.cv.clientWidth * dpr) || 300; d.cv.width = d.cv.height = s; d.grain = null; drawKnob(i); }); }
 LIVE.forEach(j => dials[j].el.classList.toggle('on', j === sel));
 readout();
 
@@ -284,6 +378,7 @@ function spawn(node, shadow) {
 let lastPeak = 0;
 function frame(now) {
   T = now / 1000;
+  animateDials();
   const L = Bridge.kind === 'web' ? Bridge.levels() : null;
   if (L) { lv.sub += (L.sub - lv.sub) * .3; lv.mid += (L.mid - lv.mid) * .3; lv.peak = L.peak; }
   if (lv.peak > lastPeak + .12) { glow[9] = Math.max(glow[9], .8); burst(9, 2); }
@@ -386,14 +481,14 @@ cv.addEventListener('pointerdown', async e => {
   if (h !== null) { if (NODES[h].live) select(h); else glow[h] = 1; return; }
   if (!Bridge.ready) await wake();
   cv.setPointerCapture(e.pointerId); dragging = true; dragNote = degAt(p); noteOn(dragNote);
-  if (p[1] < hy) setNode(4, 1 - p[1] / hy);
+  if (p[1] < hy) setNode(4, 1 - p[1] / hy, false, true);
 });
 cv.addEventListener('pointermove', e => {
   const p = local(e);
   if (dragging) {
     const n = degAt(p);
     if (n !== dragNote) { noteOn(n); noteOff(dragNote); dragNote = n; }
-    if (p[1] < hy) setNode(4, 1 - p[1] / hy);
+    if (p[1] < hy) setNode(4, 1 - p[1] / hy, false, true);
     return;
   }
   const h = hitNode(p); hover = h === null ? -1 : h; cv.style.cursor = h === null ? 'crosshair' : 'pointer';
@@ -424,6 +519,8 @@ $('#silence').addEventListener('click', () => {
   held.clear(); dragging = false; dragNote = -1;
 });
 
+$('#clicks').setAttribute('aria-pressed', String(clicksOn));
+$('#clicks').addEventListener('click', () => { clicksOn = !clicksOn; $('#clicks').setAttribute('aria-pressed', String(clicksOn)); try { localStorage.setItem('god.clicks', clicksOn ? '1' : '0'); } catch (e) {} if (clicksOn) detentFeedback(false); });
 $('#hint').textContent = 'Drag the Tree to play · A–K + W–U type notes · hold one, press another to slide';
 if (Bridge.kind === 'web') { $('#wake').hidden = false; $('#where').textContent = 'The real GOD engine (C++ compiled to WebAssembly), running in your browser.'; }
 else { $('#where').textContent = 'The real GOD engine inside the plug-in. Click the Tree once if typed notes don’t play.'; Bridge.start(); }
