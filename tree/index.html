@@ -239,14 +239,20 @@ function noteOn(n) { Bridge.send({ t:'on', n, v:1 }); glow[8] = 1; burst(9, 3); 
 function noteOff(n) { Bridge.send({ t:'off', n }); }
 function octaveLabel() { const names = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'], base = octave * 12; $('#oct').textContent = `TYPING FROM ${names[base % 12]}${Math.floor(base / 12) - 1} · Z/X OCTAVE`; }
 addEventListener('keydown', async e => {
-  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  // Claim every plain typed key, including auto-repeats while held: an unclaimed key makes macOS play its alert sound.
+  if (e.key.length === 1) e.preventDefault();
+  if (e.repeat) return;
   const k = e.key.toLowerCase();
   if (k === 'z' || k === 'x') { held.forEach(n => noteOff(n)); held.clear(); octave = clamp(octave + (k === 'x' ? 1 : -1), 0, 8); octaveLabel(); return; }
   const i = TYPE_KEYS.indexOf(k); if (i < 0 || held.has(k)) return;
   if (!Bridge.ready) await wake();
   const n = octave * 12 + i; held.set(k, n); noteOn(n);
 });
-addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (held.has(k)) { noteOff(held.get(k)); held.delete(k); } });
+addEventListener('keyup', e => {
+  if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.length === 1) e.preventDefault();
+  const k = e.key.toLowerCase(); if (held.has(k)) { noteOff(held.get(k)); held.delete(k); }
+});
 
 /* ---------- Stage ---------- */
 const stage = $('#stage'), cv = $('#tree'), g = cv.getContext('2d');
