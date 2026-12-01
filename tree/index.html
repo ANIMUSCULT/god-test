@@ -285,6 +285,7 @@ function makeDial(i, parent) {
   const cv = el.querySelector('canvas');
   const d = dials[i] = { el, cv, cx:cv.getContext('2d'), val:el.querySelector('.val'), shown:n.v, vel:0, flash:0, step:Math.round(n.v * DETENTS) };
   d.val.textContent = n.fmt(n.v);
+  el.setAttribute('aria-valuenow', String(Math.round(n.v * 100))); el.setAttribute('aria-valuetext', n.fmt(n.v));
   let y0 = 0, v0 = 0, drag = false, wheelAcc = 0;
   el.addEventListener('pointerdown', e => { select(i); drag = true; y0 = e.clientY; v0 = n.v; el.setPointerCapture(e.pointerId); Bridge.send({ t:'pb', id:n.id }); e.preventDefault(); });
   el.addEventListener('pointermove', e => {
