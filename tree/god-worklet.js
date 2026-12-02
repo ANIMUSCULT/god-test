@@ -1,5 +1,6 @@
 // GOD engine inside an AudioWorklet: the C++ core as standalone WebAssembly, one node, events in, audio out.
 // Parameters and notes arrive as port messages and are applied at the start of the next block.
+// A recorded-808 kit (tools/make-kit.py) can arrive as one message; it is copied into the engine's sample arena once.
 
 const BPM = 140;
 // The shared demo phrase (mirrors core/include/god/demo.h): [step, on?, note]
@@ -18,7 +19,13 @@ class GodProcessor extends AudioWorkletProcessor {
     this.peak = 0; this.blocks = 0;
     this.stepFrames = 60 / BPM / 4 * sampleRate;
     this.loopFrames = Math.round(64 * this.stepFrames);
-    this.port.onmessage = e => { const m = e.data; if (m.type === 'wasm') this.load(m.bytes); else this.queue.push(m); };
+    this.pendingKit = null;
+    this.port.onmessage = e => {
+      const m = e.data;
+      if (m.type === 'wasm') this.load(m.bytes);
+      else if (m.type === 'kit') { this.pendingKit = m; if (this.ex) this.loadKit(); }
+      else this.queue.push(m);
+    };
   }
 
   async load(bytes) {
@@ -27,8 +34,21 @@ class GodProcessor extends AudioWorkletProcessor {
     if (ex._initialize) ex._initialize();
     ex.god_init(sampleRate);
     this.L = new Float32Array(ex.memory.buffer, ex.god_out_l(), 1024);
+    this.R = new Float32Array(ex.memory.buffer, ex.god_out_r(), 1024);
     this.ex = ex;
     this.port.postMessage({ type: 'ready', sampleRate });
+    if (this.pendingKit) this.loadKit();
+  }
+
+  loadKit() {
+    const m = this.pendingKit, ex = this.ex; this.pendingKit = null;
+    if (!ex.god_kit_arena) { this.port.postMessage({ type: 'kit-ready', count: 0 }); return; }
+    const cap = ex.god_kit_capacity(), n = Math.min(cap, m.pcm.length);
+    new Float32Array(ex.memory.buffer, ex.god_kit_arena(), cap).set(m.pcm.subarray(0, n));
+    ex.god_kit_clear();
+    let ok = 0;
+    for (const s of m.entries) if (s.offset + s.frames <= n) ok += ex.god_kit_add(s.offset, s.frames, s.rootHz, m.rate, s.kit);
+    this.port.postMessage({ type: 'kit-ready', count: ok });
   }
 
   apply(m) {
@@ -64,12 +84,15 @@ class GodProcessor extends AudioWorkletProcessor {
       let len = n - off;
       if (this.demo) { const nextAt = this.fireDemo(); len = Math.min(len, Math.max(1, nextAt - this.dpos)); }
       this.ex.god_process(len);
-      const src = this.L;
-      for (let i = 0; i < len; i++) { const v = src[i]; L[off + i] = v; const a = v < 0 ? -v : v; if (a > pk) pk = a; }
+      const sl = this.L, sr = this.R, stereo = R !== L;   // GOD is stereo: both channels
+      for (let i = 0; i < len; i++) {
+        const vl = sl[i], vr = sr[i];
+        L[off + i] = stereo ? vl : 0.5 * (vl + vr); if (stereo) R[off + i] = vr;
+        const a = Math.max(vl < 0 ? -vl : vl, vr < 0 ? -vr : vr); if (a > pk) pk = a;
+      }
       off += len;
       if (this.demo) this.dpos += len;
     }
-    if (R !== L) R.set(L);
     if (pk > this.peak) this.peak = pk;
     if (++this.blocks % 6 === 0) { this.port.postMessage({ type: 'meter', peak: this.peak }); this.peak = 0; }
     return true;

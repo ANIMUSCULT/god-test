@@ -71,6 +71,8 @@ h1{font-family:var(--f-display);font-weight:500;font-size:26px;letter-spacing:.5
 .pillar .dial{grid-template-columns:auto auto;grid-template-rows:auto auto auto;column-gap:10px;align-items:center;justify-items:start;padding:2px 4px}
 .pillar .dial canvas{grid-row:1/4;width:min(96px,11vh);height:min(96px,11vh)}
 .pillar .dial .name{font-size:18px}
+.pillar .dial canvas{max-width:none;flex:none}
+@media (max-width:1100px){ .pillar .dial{grid-template-columns:auto;justify-items:center;padding:2px} .pillar .dial canvas{grid-row:auto;width:min(78px,9.5vh);height:min(78px,9.5vh)} .pillar .dial .name{font-size:16px} }
 .dial.on canvas{filter:drop-shadow(0 0 16px rgba(var(--ember-rgb),.22))}
 .dial .num{font-family:var(--f-display);font-weight:600;font-size:10px;letter-spacing:.3em;color:var(--ember)}
 .dial .name{font-family:var(--f-name);font-style:italic;font-size:21px;line-height:1.05}
@@ -95,6 +97,7 @@ footer .tempo{font-family:var(--f-display);font-weight:600;letter-spacing:.24em;
     <div class="vfd-bezel"><canvas id="vfd" aria-label="Display: preset, node, spectrum and levels"></canvas></div>
     <div class="controls">
       <button class="btn" id="demo" aria-pressed="false" hidden>Demo riff</button>
+      <button class="btn" id="src" hidden title="Da'at: which 808 plays. GOD's synthesized black leather, or one recorded from your songs">808: Synth</button>
       <button class="btn" id="skin" title="Switch colour skin (Ember is the saved original)">Skin: Ember</button>
       <button class="btn" id="clicks" aria-pressed="true" title="Detent clicks (interface sound only)">Clicks</button>
       <button class="btn" id="silence">Silence</button>
@@ -174,6 +177,23 @@ const Bridge = juce ? {
     await new Promise(res => { this.node.port.onmessage = e => { if (e.data.type === 'ready') res(); }; this.node.port.postMessage({ type:'wasm', bytes }); });
     try { await this.ac.resume(); } catch (e) {}
     this.ready = true;
+    this.node.port.onmessage = e => { if (e.data.type === 'kit-ready' && this.onKit) this.onKit(e.data.count); };
+    this.loadKit();
+  },
+  // The recorded 808 (Da'at). Only builds that ship the team's kit next to the page have one; the public test site
+  // does not, and then the 808 source button simply stays hidden.
+  kitNames: null, onKit: null,
+  async loadKit() {
+    try {
+      const base = 'kits/animuscult-v0/', r = await fetch(base + 'kit.json', { cache: 'no-cache' });
+      if (!r.ok) return;
+      const man = await r.json(), b = await fetch(base + 'kit.bin');
+      if (!b.ok) return;
+      const pcm = new Float32Array(await b.arrayBuffer()), entries = [];
+      man.kits.forEach((k, ki) => k.samples.forEach(s => entries.push({ offset: s.offset, frames: s.frames, rootHz: s.rootHz, kit: ki })));
+      this.kitNames = man.kits.map(k => k.name);
+      this.node.port.postMessage({ type: 'kit', pcm, entries, rate: man.sampleRate }, [pcm.buffer]);
+    } catch (e) { this.kitNames = null; }
   },
   levels() {
     if (!this.analyser) return null;
@@ -571,7 +591,7 @@ function drawVFD(now) {
   });
   if (lv.sub > lastSubLv + .08) lamp808 = 1;
   lastSubLv = lv.sub * .9 + lastSubLv * .1; lamp808 *= .88;
-  const lamps = [['808', Math.max(lamp808, lv.sub > .2 ? .5 : 0)], ['PAD', lv.mid > .22 ? .9 : 0],
+  const lamps = [[srcState ? 'REC' : '808', Math.max(lamp808, lv.sub > .2 ? .5 : 0)], ['PAD', lv.mid > .22 ? .9 : 0],
                  ['SPACE', NODES[3].v > .02 ? .5 + NODES[3].v * .5 : 0], ['ST', NODES[3].v > .02 || NODES[5].v > .05 ? .9 : 0]];
   lx.font = `700 ${Math.round(h * .13 * u)}px ${VFONT}`; vx.font = lx.font;
   let lxp = rx; const ly = h * .7, lh = h * .2 * Math.max(u, .85);
@@ -730,6 +750,8 @@ cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', 
 if (juce) juce.addEventListener('godState', s => {
   if (!s) return;
   if (s.p) s.p.forEach((v, id) => { const i = byParam[id]; if (i !== undefined && !dials[i].el.matches(':active')) setNode(i, v, true); });
+  if (s.kits && !Bridge.kitNames) { Bridge.kitNames = s.kits; if (Bridge.onKit) Bridge.onKit(s.kits.length); }
+  if (s.p && Bridge.kitNames) syncSource(s.p[SRC_ID], s.p[KIT_ID]);   // follow the host (automation, saved sessions)
   lv.sub += ((s.sub || 0) - lv.sub) * .4; lv.mid += ((s.mid || 0) - lv.mid) * .4; lv.peak = s.peak || 0; if (s.bands) lv.bands = s.bands;
 });
 
@@ -758,6 +780,33 @@ function setSkin(name) {
 }
 $('#skin').textContent = 'Skin: ' + skinName;
 $('#skin').addEventListener('click', () => { const names = Object.keys(SKINS); setSkin(names[(names.indexOf(skinName) + 1) % names.length]); });
+
+/* ---------- Da'at, Knowledge: the 808's source. Synthesized black leather, or recorded from the team's own songs ---------- */
+let srcState = 0;   // 0 synthesized; 1..n the kits, in kit order
+const SRC_ID = 10, KIT_ID = 11;
+function setSource(state) {
+  const names = Bridge.kitNames || [];
+  srcState = names.length ? state % (names.length + 1) : 0;
+  Bridge.send({ t:'p', id:SRC_ID, v: srcState ? 1 : 0 });
+  if (srcState) Bridge.send({ t:'p', id:KIT_ID, v: (srcState - .5) / names.length });
+  const label = srcState ? names[srcState - 1] : 'Synth';
+  $('#src').textContent = '808: ' + label;
+  $('#src').setAttribute('aria-pressed', srcState ? 'true' : 'false');
+  $('#now').innerHTML = `<b>Da'at</b><i>Knowledge</i>808: ${srcState ? 'recorded from ' + label.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()) + ', played through GOD' : "GOD's synthesized black leather"}.`;
+  glow[8] = 1; burst(8, 6);
+}
+// The plug-in reports the 808 source as parameters; show it on the button without sending anything back.
+function syncSource(src, kit) {
+  const names = Bridge.kitNames || [];
+  if (src === undefined || !names.length) return;
+  const state = src > .5 ? Math.min(names.length - 1, Math.floor((kit || 0) * names.length)) + 1 : 0;
+  if (state === srcState) return;
+  srcState = state;
+  $('#src').textContent = '808: ' + (state ? names[state - 1] : 'Synth');
+  $('#src').setAttribute('aria-pressed', state ? 'true' : 'false');
+}
+Bridge.onKit = count => { if (count > 0 && Bridge.kitNames) { $('#src').hidden = false; } };
+$('#src').addEventListener('click', () => setSource(srcState + 1));
 $('#clicks').setAttribute('aria-pressed', String(clicksOn));
 $('#clicks').addEventListener('click', () => { clicksOn = !clicksOn; $('#clicks').setAttribute('aria-pressed', String(clicksOn)); try { localStorage.setItem('god.clicks', clicksOn ? '1' : '0'); } catch (e) {} if (clicksOn) detentFeedback(false); });
 $('#hint').textContent = 'Drag the Tree to play · A–K + W–U type notes · hold one, press another to slide';
