@@ -8,7 +8,10 @@
 <style>
 :root{
   /* Layout: the instrument face. The Tree and its shadow fill the centre; big dials for the live nodes flank it. */
-  --void:#09060a; --ember:#ff6a1a; --amber:#ffb34d; --blood:#8a1a07; --bone:#eadcc4; --ash:#8d7c72; --hair:rgba(234,220,196,.13);
+  /* Skin colours as r,g,b triplets; the Skin button swaps them (Ember is the saved default). */
+  --void-rgb:9,6,10; --ember-rgb:255,106,26; --amber-rgb:255,179,77; --blood-rgb:138,26,7; --bone-rgb:234,220,196; --ash-rgb:141,124,114;
+  --stage:var(--stage); --wakebg:var(--wakebg);
+  --void:rgb(var(--void-rgb)); --ember:rgb(var(--ember-rgb)); --amber:rgb(var(--amber-rgb)); --blood:rgb(var(--blood-rgb)); --bone:rgb(var(--bone-rgb)); --ash:rgb(var(--ash-rgb)); --hair:rgba(var(--bone-rgb),.13);
   /* System faces only: the same page runs offline inside the plug-in, where web fonts can't load. */
   --f-display:"Avenir Next Condensed","Avenir Next","DIN Alternate","Helvetica Neue",Arial,sans-serif;
   --f-name:"Didot","Bodoni 72","Iowan Old Style",Georgia,serif;
@@ -27,12 +30,12 @@ h1{font-family:var(--f-display);font-weight:500;font-size:26px;letter-spacing:.5
 .cat b{color:var(--ember);font-weight:500}
 .controls{display:flex;gap:8px;flex-wrap:wrap}
 .btn{font-family:var(--f-display);font-weight:600;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--bone);background:linear-gradient(#1b1316,#0c0809);border:1px solid var(--hair);padding:8px 13px;border-radius:3px;cursor:pointer}
-.btn:hover{border-color:rgba(255,106,26,.45)}
+.btn:hover{border-color:rgba(var(--ember-rgb),.45)}
 .btn[aria-pressed="true"]{color:var(--void);background:linear-gradient(var(--amber),var(--ember));border-color:var(--ember)}
 .btn:focus-visible,.dial:focus-visible{outline:1px solid var(--amber);outline-offset:2px}
 .face{display:grid;grid-template-columns:minmax(190px,230px) minmax(0,1fr) minmax(190px,230px);gap:14px;min-height:0}
 .col{display:flex;flex-direction:column;gap:10px;min-height:0;justify-content:center}
-.stage{position:relative;min-height:0;border:1px solid var(--hair);border-radius:2px;overflow:hidden;background:radial-gradient(120% 80% at 50% 66%,#1c0d08 0%,var(--void) 64%)}
+.stage{position:relative;min-height:0;border:1px solid var(--hair);border-radius:2px;overflow:hidden;background:radial-gradient(120% 80% at 50% 66%,var(--stage) 0%,var(--void) 64%)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
 .readout{position:absolute;left:12px;right:12px;bottom:10px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;pointer-events:none;flex-wrap:wrap}
 .readout .now{max-width:48ch;color:var(--ash);font-size:11px}
@@ -40,18 +43,19 @@ h1{font-family:var(--f-display);font-weight:500;font-size:26px;letter-spacing:.5
 .readout .now i{font-family:var(--f-name);font-size:16px;color:var(--bone);margin-right:6px}
 .readout .now span{color:var(--amber)}
 .readout .hint{font-size:10px;letter-spacing:.12em;color:var(--ash);text-transform:uppercase;text-align:right}
-.wake{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 50%,rgba(9,6,10,.2),rgba(9,6,10,.78))}
-.wake button{font-family:var(--f-display);font-weight:600;font-size:13px;letter-spacing:.6em;padding:22px 26px 22px 34px;color:var(--bone);background:radial-gradient(circle at 50% 35%,#2a1712,#0c0708 70%);border:1px solid rgba(255,106,26,.55);border-radius:999px;cursor:pointer;box-shadow:0 0 60px rgba(255,106,26,.28);text-transform:uppercase}
+.wake{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 50%,rgba(var(--void-rgb),.2),rgba(var(--void-rgb),.78))}
+.wake button{font-family:var(--f-display);font-weight:600;font-size:13px;letter-spacing:.6em;padding:22px 26px 22px 34px;color:var(--bone);background:radial-gradient(circle at 50% 35%,var(--wakebg),#0c0708 70%);border:1px solid rgba(var(--ember-rgb),.55);border-radius:999px;cursor:pointer;box-shadow:0 0 60px rgba(var(--ember-rgb),.28);text-transform:uppercase}
 .wake p{margin:14px 0 0;text-align:center;color:var(--ash);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase}
 .dial{display:grid;justify-items:center;gap:2px;padding:4px;cursor:ns-resize;touch-action:none}
 .dial canvas{width:min(172px,19vh);height:min(172px,19vh);max-width:100%;transition:filter .3s}
-.dial.on canvas{filter:drop-shadow(0 0 16px rgba(255,106,26,.22))}
+.col.four .dial canvas{width:min(150px,14.5vh);height:min(150px,14.5vh)}
+.dial.on canvas{filter:drop-shadow(0 0 16px rgba(var(--ember-rgb),.22))}
 .dial .num{font-family:var(--f-display);font-weight:600;font-size:10px;letter-spacing:.3em;color:var(--ember)}
 .dial .name{font-family:var(--f-name);font-style:italic;font-size:21px;line-height:1.05}
 .dial .fn{font-size:10px;letter-spacing:.18em;color:var(--ash);text-transform:uppercase}
 .dial .val{color:var(--amber)}
-.asleep{font-size:10px;letter-spacing:.1em;color:rgba(141,124,114,.75);text-align:center;line-height:1.7}
-.asleep b{font-family:var(--f-display);font-weight:600;letter-spacing:.24em;color:rgba(234,220,196,.4)}
+.asleep{font-size:10px;letter-spacing:.1em;color:rgba(var(--ash-rgb),.75);text-align:center;line-height:1.7}
+.asleep b{font-family:var(--f-display);font-weight:600;letter-spacing:.24em;color:rgba(var(--bone-rgb),.4)}
 footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--ash);font-size:10.5px}
 footer .tempo{font-family:var(--f-display);font-weight:600;letter-spacing:.24em;color:var(--bone)}
 @media (max-width:900px){
@@ -67,6 +71,7 @@ footer .tempo{font-family:var(--f-display);font-weight:600;letter-spacing:.24em;
     <div class="mark"><h1>GOD</h1><div class="cat"><b>The Tree</b> · ANM-001 · As above, so below</div></div>
     <div class="controls">
       <button class="btn" id="demo" aria-pressed="false" hidden>Demo riff</button>
+      <button class="btn" id="skin" title="Switch colour skin (Ember is the saved original)">Skin: Ember</button>
       <button class="btn" id="clicks" aria-pressed="true" title="Detent clicks (interface sound only)">Clicks</button>
       <button class="btn" id="silence">Silence</button>
     </div>
@@ -88,6 +93,31 @@ footer .tempo{font-family:var(--f-display);font-weight:600;letter-spacing:.24em;
 const $ = s => document.querySelector(s);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Skins. Ember is the saved original; Blood is blacker and more red. ---------- */
+const SKINS = {
+  Ember: { void:'9,6,10', ember:'255,106,26', amber:'255,179,77', glow:'255,150,60', hot1:'255,190,110', hot2:'255,190,100',
+           spark:'255,200,130', strand:'255,140,60', lit:'255,170,92', tickMajor:'255,172,72', tickMinor:'255,122,40',
+           blood:'138,26,7', blood2:'160,34,8', shStrand:'255,90,20', shSpark:'255,80,20', stitch:'214,120,52',
+           bone:'234,220,196', ash:'141,124,114', sheen:'255,236,214', bevel:'255,226,196', grainHi:'96,66,54', leather:'19,13,14',
+           coreHi:'255,210,154', coreLo:'106,26,6', coreMidA:'255,110,30', coreMidB:'255,170,30', stage:'#1c0d08', wakebg:'#2a1712' },
+  Blood: { void:'4,2,3', ember:'226,30,38', amber:'255,96,84', glow:'235,58,50', hot1:'255,124,110', hot2:'255,118,104',
+           spark:'255,150,138', strand:'232,50,46', lit:'255,92,80', tickMajor:'255,88,76', tickMinor:'210,34,40',
+           blood:'96,4,8', blood2:'122,6,10', shStrand:'205,16,24', shSpark:'222,22,30', stitch:'150,28,32',
+           bone:'228,212,206', ash:'128,110,108', sheen:'255,226,220', bevel:'255,214,208', grainHi:'70,38,40', leather:'11,7,8',
+           coreHi:'255,176,166', coreLo:'74,3,6', coreMidA:'226,34,40', coreMidB:'255,96,84', stage:'#140405', wakebg:'#22080a' },
+};
+let skinName = 'Ember';
+try { if (SKINS[localStorage.getItem('god.skin')]) skinName = localStorage.getItem('god.skin'); } catch (e) {}
+let P = SKINS[skinName];
+function mix(a, b, t) { const x = a.split(',').map(Number), y = b.split(',').map(Number); return x.map((v, i) => Math.round(v + (y[i] - v) * Math.max(0, Math.min(1, t)))).join(','); }
+function applySkinVars() {
+  const r = document.documentElement.style;
+  r.setProperty('--void-rgb', P.void); r.setProperty('--ember-rgb', P.ember); r.setProperty('--amber-rgb', P.amber);
+  r.setProperty('--blood-rgb', P.blood); r.setProperty('--bone-rgb', P.bone); r.setProperty('--ash-rgb', P.ash);
+  r.setProperty('--stage', P.stage); r.setProperty('--wakebg', P.wakebg);
+}
+applySkinVars();
 
 /* ---------- Bridge: the same page drives the WebAssembly engine (browser) or the plug-in (JUCE web view) ---------- */
 const juce = window.__JUCE__ && window.__JUCE__.backend;
@@ -132,11 +162,11 @@ const Bridge = juce ? {
 function fmtPct(v) { return Math.round(v * 100) + '%'; }
 const NODES = [
   { num:'I',    name:'Crown' },
-  { num:'II',   name:'Wisdom' },
+  { num:'II',   name:'Wisdom',        fn:'Tone',    id:5, v:.45, info:'Brightness of the pad.', fmt:v => { const f = 260 * Math.pow(28, v); return f >= 1000 ? (f / 1000).toFixed(1) + ' kHz' : Math.round(f) + ' Hz'; } },
   { num:'III',  name:'Understanding', fn:'Body',    id:3, v:.80, info:'How long the 808 rings.',                          fmt:v => (.2 + v*v*4).toFixed(2) + ' s' },
-  { num:'IV',   name:'Mercy',         fn:'Space',   id:4, v:.30, info:'A dark cathedral on the grit. The sub stays dry and solid.', fmt:v => (1.2 + v*v*6.8).toFixed(1) + ' s' },
+  { num:'IV',   name:'Mercy',         fn:'Space',   id:4, v:.50, info:'A dark cathedral on the grit. The sub stays dry and solid.', fmt:v => (1.2 + v*v*6.8).toFixed(1) + ' s' },
   { num:'V',    name:'Severity',      fn:'Leather', id:0, v:.50, info:'Grit on the 808 mids. The sub underneath stays clean.', fmt:fmtPct },
-  { num:'VI',   name:'Beauty' },
+  { num:'VI',   name:'Beauty',        fn:'Pad',     id:6, v:.70, info:'The lush analog pad: level, width and detune.', fmt:fmtPct },
   { num:'VII',  name:'Victory' },
   { num:'VIII', name:'Splendour',     fn:'Glide',   id:2, v:.40, info:'Slide time. A slide never restarts the note.',      fmt:v => Math.round((.02 + v*v*.38) * 1000) + ' ms' },
   { num:'IX',   name:'Foundation',    fn:'Sub',     id:1, v:.72, info:'Level of the clean mono sub.',                      fmt:v => (-24 + 24*v).toFixed(1) + ' dB' },
@@ -156,18 +186,19 @@ const glow = new Float32Array(10);
 
 /* ---------- Heavy analog dials: leather pods, 80s gauge faces, knurled chrome knobs with detents ---------- */
 const DETENTS = 40;                       // 41 positions, 2.5% each
-const leather = (() => {                  // black leather grain, generated once
+let leather = makeLeather();
+function makeLeather() {                  // leather grain in the current skin
   const c = document.createElement('canvas'); c.width = c.height = 256; const k = c.getContext('2d');
-  k.fillStyle = '#130d0e'; k.fillRect(0, 0, 256, 256);
+  k.fillStyle = `rgb(${P.leather})`; k.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 2600; i++) {
     const x = Math.random() * 256, y = Math.random() * 256, r = 1 + Math.random() * 3.2;
-    k.fillStyle = Math.random() < .55 ? `rgba(0,0,0,${.18 + Math.random() * .25})` : `rgba(96,66,54,${.05 + Math.random() * .08})`;
+    k.fillStyle = Math.random() < .55 ? `rgba(0,0,0,${.18 + Math.random() * .25})` : `rgba(${P.grainHi},${.05 + Math.random() * .08})`;
     k.beginPath(); k.ellipse(x, y, r, r * (.6 + Math.random() * .6), Math.random() * Math.PI, 0, Math.PI * 2); k.fill();
   }
   const im = k.getImageData(0, 0, 256, 256), d = im.data;
   for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - .5) * 14; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
   k.putImageData(im, 0, 0); return c;
-})();
+}
 const dials = {};
 function drawKnob(i) {
   const d = dials[i], k = d.cx, S = d.cv.width, v = clamp(d.shown, -.01, 1.01), on = i === sel;
@@ -179,9 +210,9 @@ function drawKnob(i) {
     k.lineTo(S - m - inset - ch, S - m - inset); k.lineTo(m + inset, S - m - inset); k.lineTo(m + inset, m + inset + ch); k.closePath(); };
   k.save(); k.shadowColor = 'rgba(0,0,0,.75)'; k.shadowBlur = S * .05; k.shadowOffsetY = S * .02; pod(0); k.fillStyle = grain; k.fill(); k.restore();
   let g = k.createRadialGradient(S * .32, S * .22, S * .05, S * .5, S * .55, S * .8);
-  g.addColorStop(0, 'rgba(255,236,214,.08)'); g.addColorStop(1, 'rgba(0,0,0,.38)'); k.fillStyle = g; pod(0); k.fill();
-  k.strokeStyle = 'rgba(255,226,196,.09)'; k.lineWidth = S * .006; pod(S * .004); k.stroke();
-  k.setLineDash([S * .022, S * .016]); k.strokeStyle = 'rgba(214,120,52,.55)'; k.lineWidth = S * .008; pod(S * .048); k.stroke(); k.setLineDash([]);
+  g.addColorStop(0, `rgba(${P.sheen},.08)`); g.addColorStop(1, 'rgba(0,0,0,.38)'); k.fillStyle = g; pod(0); k.fill();
+  k.strokeStyle = `rgba(${P.bevel},.09)`; k.lineWidth = S * .006; pod(S * .004); k.stroke();
+  k.setLineDash([S * .022, S * .016]); k.strokeStyle = `rgba(${P.stitch},.55)`; k.lineWidth = S * .008; pod(S * .048); k.stroke(); k.setLineDash([]);
   // gauge face with chrome bezel
   const cx = S / 2, cy = S * .51, R = S * .40;
   g = k.createRadialGradient(cx, cy - R * .4, R * .1, cx, cy, R); g.addColorStop(0, '#17110f'); g.addColorStop(1, '#030202');
@@ -191,16 +222,16 @@ function drawKnob(i) {
   k.strokeStyle = g; k.lineWidth = S * .024; k.beginPath(); k.arc(cx, cy, R, 0, Math.PI * 2); k.stroke();
   for (let t = 0; t <= DETENTS; t++) {
     const a = a0 + sw * t / DETENTS, major = t % 4 === 0, lit = t / DETENTS <= v + 1e-6, fl = t === d.step ? d.flash : 0;
-    k.strokeStyle = lit ? `rgba(255,${major ? 172 : 122},${major ? 72 : 40},${.72 + fl * .28})` : `rgba(234,220,196,${major ? .42 : .16})`;
+    k.strokeStyle = lit ? `rgba(${major ? P.tickMajor : P.tickMinor},${.72 + fl * .28})` : `rgba(${P.bone},${major ? .42 : .16})`;
     k.lineWidth = S * (major ? .012 : .006) * (1 + fl * .6);
     const r1 = R * (major ? .80 : .86), r2 = R * .95;
     k.beginPath(); k.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); k.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); k.stroke();
   }
   k.font = `600 ${Math.round(S * .05)}px "Avenir Next Condensed","Avenir Next",Arial,sans-serif`; k.textAlign = 'center'; k.textBaseline = 'middle';
-  for (let t = 0; t <= 10; t++) { const a = a0 + sw * t / 10; k.fillStyle = t / 10 <= v + 1e-6 ? 'rgba(255,170,92,.95)' : 'rgba(234,220,196,.42)'; k.fillText(String(t), cx + Math.cos(a) * R * .70, cy + Math.sin(a) * R * .70); }
+  for (let t = 0; t <= 10; t++) { const a = a0 + sw * t / 10; k.fillStyle = t / 10 <= v + 1e-6 ? `rgba(${P.lit},.95)` : `rgba(${P.bone},.42)`; k.fillText(String(t), cx + Math.cos(a) * R * .70, cy + Math.sin(a) * R * .70); }
   // gauge needle
-  k.save(); k.shadowColor = 'rgba(255,106,26,.95)'; k.shadowBlur = S * (.025 + d.flash * .05 + (on ? .02 : 0));
-  k.strokeStyle = '#ff6a1a'; k.lineWidth = S * .013; k.lineCap = 'round';
+  k.save(); k.shadowColor = `rgba(${P.ember},.95)`; k.shadowBlur = S * (.025 + d.flash * .05 + (on ? .02 : 0));
+  k.strokeStyle = `rgb(${P.ember})`; k.lineWidth = S * .013; k.lineCap = 'round';
   k.beginPath(); k.moveTo(cx + Math.cos(ang) * R * .60, cy + Math.sin(ang) * R * .60); k.lineTo(cx + Math.cos(ang) * R * .97, cy + Math.sin(ang) * R * .97); k.stroke(); k.restore();
   // the knob: knurled chrome skirt, leather grip, stitch ring, chrome cap, engraved line — all turn together
   const KR = R * .56, light = -Math.PI * .75;
@@ -215,16 +246,16 @@ function drawKnob(i) {
   k.save(); k.beginPath(); k.arc(cx, cy, KR * .82, 0, Math.PI * 2); k.clip();
   k.translate(cx, cy); k.rotate(ang); k.fillStyle = grain; k.fillRect(-KR, -KR, KR * 2, KR * 2); k.restore();
   g = k.createRadialGradient(cx - KR * .35, cy - KR * .45, KR * .05, cx, cy, KR * .85);
-  g.addColorStop(0, 'rgba(255,236,214,.16)'); g.addColorStop(.6, 'rgba(0,0,0,.1)'); g.addColorStop(1, 'rgba(0,0,0,.55)');
+  g.addColorStop(0, `rgba(${P.sheen},.16)`); g.addColorStop(.6, 'rgba(0,0,0,.1)'); g.addColorStop(1, 'rgba(0,0,0,.55)');
   k.fillStyle = g; k.beginPath(); k.arc(cx, cy, KR * .82, 0, Math.PI * 2); k.fill();
-  k.save(); k.translate(cx, cy); k.rotate(ang); k.setLineDash([S * .017, S * .012]); k.strokeStyle = 'rgba(214,120,52,.62)'; k.lineWidth = S * .007;
+  k.save(); k.translate(cx, cy); k.rotate(ang); k.setLineDash([S * .017, S * .012]); k.strokeStyle = `rgba(${P.stitch},.62)`; k.lineWidth = S * .007;
   k.beginPath(); k.arc(0, 0, KR * .66, 0, Math.PI * 2); k.stroke(); k.restore(); k.setLineDash([]);
   g = k.createRadialGradient(cx - KR * .1, cy - KR * .14, KR * .02, cx, cy, KR * .3);
   g.addColorStop(0, '#f6f1e8'); g.addColorStop(.5, '#8f8881'); g.addColorStop(1, '#2a2624');
   k.fillStyle = g; k.beginPath(); k.arc(cx, cy, KR * .3, 0, Math.PI * 2); k.fill();
   k.strokeStyle = 'rgba(0,0,0,.25)'; k.lineWidth = 1;
   for (let q = 1; q < 4; q++) { k.beginPath(); k.arc(cx, cy, KR * .3 * q / 4, 0, Math.PI * 2); k.stroke(); }
-  k.strokeStyle = 'rgba(234,220,196,.92)'; k.lineWidth = S * .012; k.lineCap = 'round';
+  k.strokeStyle = `rgba(${P.bone},.92)`; k.lineWidth = S * .012; k.lineCap = 'round';
   k.beginPath(); k.moveTo(cx + Math.cos(ang) * KR * .36, cy + Math.sin(ang) * KR * .36); k.lineTo(cx + Math.cos(ang) * KR * .78, cy + Math.sin(ang) * KR * .78); k.stroke();
 }
 
@@ -319,8 +350,9 @@ function asleepNote(parent, idx) {
   p.innerHTML = 'Asleep, not built yet<br>' + idx.map(i => `<b>${NODES[i].num}</b> ${NODES[i].name}`).join(' · ');
   parent.appendChild(p);
 }
-[2, 4, 7].forEach(i => makeDial(i, $('#colL'))); asleepNote($('#colL'), [0, 5]);
-[3, 8].forEach(i => makeDial(i, $('#colR'))); asleepNote($('#colR'), [1, 6, 9]);
+[2, 4, 7].forEach(i => makeDial(i, $('#colL'))); asleepNote($('#colL'), [0]);
+$('#colR').classList.add('four');
+[1, 3, 5, 8].forEach(i => makeDial(i, $('#colR'))); asleepNote($('#colR'), [6, 9]);
 function sizeKnobs() { const dpr = Math.min(devicePixelRatio || 1, 2); LIVE.forEach(i => { const d = dials[i], s = Math.round(d.cv.clientWidth * dpr) || 300; d.cv.width = d.cv.height = s; d.grain = null; drawKnob(i); }); }
 LIVE.forEach(j => dials[j].el.classList.toggle('on', j === sel));
 readout();
@@ -386,12 +418,12 @@ function frame(now) {
   lastPeak = lv.peak * .96 + lastPeak * .04;
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
   const tif = UP(5); g.lineWidth = 1;
-  for (let k = 1; k <= 7; k++) { g.strokeStyle = `rgba(234,220,196,${.045 - k * .004})`; g.beginPath(); g.arc(tif[0], tif[1], sc * .75 * k, 0, Math.PI * 2); g.stroke(); }
-  const wr = sc * 2.6, rot = reduced ? 0 : T * .05; g.strokeStyle = 'rgba(255,106,26,.16)';
+  for (let k = 1; k <= 7; k++) { g.strokeStyle = `rgba(${P.bone},${.045 - k * .004})`; g.beginPath(); g.arc(tif[0], tif[1], sc * .75 * k, 0, Math.PI * 2); g.stroke(); }
+  const wr = sc * 2.6, rot = reduced ? 0 : T * .05; g.strokeStyle = `rgba(${P.ember},.16)`;
   for (let k = 0; k < 22; k++) { const a = rot + k / 22 * Math.PI * 2; g.beginPath(); g.moveTo(tif[0] + Math.cos(a) * wr, tif[1] + Math.sin(a) * wr); g.lineTo(tif[0] + Math.cos(a) * (wr + 7), tif[1] + Math.sin(a) * (wr + 7)); g.stroke(); }
-  g.strokeStyle = 'rgba(234,220,196,.24)'; g.beginPath(); g.moveTo(0, hy + .5); g.lineTo(W, hy + .5); g.stroke();
-  g.strokeStyle = 'rgba(234,220,196,.12)'; for (let x = 12; x < W; x += 24) { g.beginPath(); g.moveTo(x, hy - 3); g.lineTo(x, hy + 3); g.stroke(); }
-  g.font = '600 9px "Avenir Next Condensed","Avenir Next",Arial,sans-serif'; g.fillStyle = 'rgba(234,220,196,.42)';
+  g.strokeStyle = `rgba(${P.bone},.24)`; g.beginPath(); g.moveTo(0, hy + .5); g.lineTo(W, hy + .5); g.stroke();
+  g.strokeStyle = `rgba(${P.bone},.12)`; for (let x = 12; x < W; x += 24) { g.beginPath(); g.moveTo(x, hy - 3); g.lineTo(x, hy + 3); g.stroke(); }
+  g.font = '600 9px "Avenir Next Condensed","Avenir Next",Arial,sans-serif'; g.fillStyle = `rgba(${P.bone},.42)`;
   g.textAlign = 'left'; g.fillText('AS ABOVE', 12, hy - 8); g.textAlign = 'right'; g.fillText('SO BELOW', W - 12, hy + 16);
 
   const amp = (5 + lv.mid * 22) * (reduced ? .25 : 1), ampD = (8 + lv.sub * 34) * (reduced ? .25 : 1);
@@ -399,10 +431,10 @@ function frame(now) {
   const D = TP.map((_, i) => DOWN(i));
   PATHS.forEach((p, k) => {
     const a = D[p[0]], b = D[p[1]], depth = ((a[1] + b[1]) / 2 - hy) / Math.max(1, H - hy), al = (.5 - depth * .38) * (.7 + lv.sub * 1.2);
-    g.strokeStyle = `rgba(138,26,7,${al * .5})`; g.lineWidth = 6; strand(a, b, seed[k] + 3, ampD);
-    g.strokeStyle = `rgba(255,90,20,${al * .22})`; g.lineWidth = 1.2; strand(a, b, seed[k] + 5, ampD * 1.3);
+    g.strokeStyle = `rgba(${P.blood},${al * .5})`; g.lineWidth = 6; strand(a, b, seed[k] + 3, ampD);
+    g.strokeStyle = `rgba(${P.shStrand},${al * .22})`; g.lineWidth = 1.2; strand(a, b, seed[k] + 5, ampD * 1.3);
   });
-  D.forEach((q, i) => { g.fillStyle = `rgba(160,34,8,${.25 + glow[i] * .4})`; g.beginPath(); g.arc(q[0], q[1], 2.5 + glow[i] * 3, 0, Math.PI * 2); g.fill(); });
+  D.forEach((q, i) => { g.fillStyle = `rgba(${P.blood2},${.25 + glow[i] * .4})`; g.beginPath(); g.arc(q[0], q[1], 2.5 + glow[i] * 3, 0, Math.PI * 2); g.fill(); });
 
   const P = TP.map((_, i) => UP(i));
   PATHS.forEach((p, k) => {
@@ -410,15 +442,15 @@ function frame(now) {
     const hl = p[0] === sel || p[1] === sel || p[0] === hover || p[1] === hover;
     const awake = (na.live ? .5 : .15) + (nb.live ? .5 : .15);
     const life = (.35 + awake * .45 + (glow[p[0]] + glow[p[1]]) * .25) * (.8 + lv.peak * .6);
-    g.strokeStyle = `rgba(255,106,26,${(.035 + (hl ? .06 : 0)) * life})`; g.lineWidth = 10; strand(a, b, seed[k], amp * .8);
-    g.strokeStyle = hl ? `rgba(255,179,77,${.75 * life})` : `rgba(255,106,26,${.5 * life})`; g.lineWidth = hl ? 2.2 : 1.7; strand(a, b, seed[k], amp);
-    g.strokeStyle = `rgba(255,140,60,${.28 * life})`; g.lineWidth = .9; strand(a, b, seed[k] + 2.1, amp * 1.4);
+    g.strokeStyle = `rgba(${P.ember},${(.035 + (hl ? .06 : 0)) * life})`; g.lineWidth = 10; strand(a, b, seed[k], amp * .8);
+    g.strokeStyle = hl ? `rgba(${P.amber},${.75 * life})` : `rgba(${P.ember},${.5 * life})`; g.lineWidth = hl ? 2.2 : 1.7; strand(a, b, seed[k], amp);
+    g.strokeStyle = `rgba(${P.strand},${.28 * life})`; g.lineWidth = .9; strand(a, b, seed[k] + 2.1, amp * 1.4);
   });
   for (let n = parts.length - 1; n >= 0; n--) {
     const q = parts[n], p = PATHS[q.p], fromA = p[0] === q.from, a = q.shadow ? D[p[0]] : P[p[0]], b = q.shadow ? D[p[1]] : P[p[1]];
     q.u += q.sp * .016 * (1 + lv.mid);
     const pos = bez(a, ctrl(a, b, seed[q.p] + (q.shadow ? 3 : 0), q.shadow ? ampD : amp), b, clamp(fromA ? q.u : 1 - q.u));
-    if (q.prev) { g.strokeStyle = q.shadow ? `rgba(255,80,20,${.35 * q.life})` : `rgba(255,200,130,${.85 * q.life})`; g.lineWidth = q.shadow ? 1.2 : 1.8; g.beginPath(); g.moveTo(q.prev[0], q.prev[1]); g.lineTo(pos[0], pos[1]); g.stroke(); }
+    if (q.prev) { g.strokeStyle = q.shadow ? `rgba(${P.shSpark},${.35 * q.life})` : `rgba(${P.spark},${.85 * q.life})`; g.lineWidth = q.shadow ? 1.2 : 1.8; g.beginPath(); g.moveTo(q.prev[0], q.prev[1]); g.lineTo(pos[0], pos[1]); g.stroke(); }
     q.prev = pos;
     if (q.u >= 1) {
       const to = fromA ? p[1] : p[0]; if (!q.shadow) glow[to] = Math.max(glow[to], .35);
@@ -433,10 +465,10 @@ function frame(now) {
     const n = NODES[i], v = n.live ? n.v : 0, gl = glow[i], on = i === sel || i === hover;
     if (n.live) {
       const hr = r * (3 + gl * 1.6), hg = g.createRadialGradient(pt[0], pt[1], 0, pt[0], pt[1], hr);
-      hg.addColorStop(0, `rgba(255,150,60,${.16 + v * .2 + gl * .35})`); hg.addColorStop(1, 'rgba(255,106,26,0)');
+      hg.addColorStop(0, `rgba(${P.glow},${.16 + v * .2 + gl * .35})`); hg.addColorStop(1, `rgba(${P.ember},0)`);
       g.fillStyle = hg; g.beginPath(); g.arc(pt[0], pt[1], hr, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = 'rgba(234,220,196,.14)'; g.lineWidth = 1; g.beginPath(); g.arc(pt[0], pt[1], r * 1.75, 0, Math.PI * 2); g.stroke();
-      g.strokeStyle = on ? 'rgba(255,190,100,.95)' : 'rgba(255,106,26,.8)'; g.lineWidth = on ? 2.4 : 1.8;
+      g.strokeStyle = `rgba(${P.bone},.14)`; g.lineWidth = 1; g.beginPath(); g.arc(pt[0], pt[1], r * 1.75, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = on ? `rgba(${P.hot2},.95)` : `rgba(${P.ember},.8)`; g.lineWidth = on ? 2.4 : 1.8;
       g.beginPath(); g.arc(pt[0], pt[1], r * 1.75, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(v, .01)); g.stroke();
     }
   });
@@ -445,24 +477,24 @@ function frame(now) {
     const n = NODES[i], gl = glow[i], side = TP[i][0] < 0 ? -1 : 1;
     if (n.live) {
       const cg = g.createRadialGradient(pt[0] - r * .3, pt[1] - r * .3, 0, pt[0], pt[1], r);
-      cg.addColorStop(0, '#ffd29a'); cg.addColorStop(.5, `rgba(255,${110 + gl * 60},30,1)`); cg.addColorStop(1, '#6a1a06');
+      cg.addColorStop(0, `rgb(${P.coreHi})`); cg.addColorStop(.5, `rgba(${mix(P.coreMidA, P.coreMidB, gl)},1)`); cg.addColorStop(1, `rgb(${P.coreLo})`);
       g.fillStyle = cg; g.beginPath(); g.arc(pt[0], pt[1], r * (.8 + n.v * .25 + gl * .15), 0, Math.PI * 2); g.fill();
       g.fillStyle = '#0a0607'; g.beginPath(); g.arc(pt[0], pt[1], r * (.32 - gl * .12), 0, Math.PI * 2); g.fill();
     } else {
-      g.setLineDash([2, 3]); g.strokeStyle = `rgba(234,220,196,${.22 + gl * .3})`; g.lineWidth = 1;
+      g.setLineDash([2, 3]); g.strokeStyle = `rgba(${P.bone},${.22 + gl * .3})`; g.lineWidth = 1;
       g.beginPath(); g.arc(pt[0], pt[1], r * .75, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
     }
     g.font = `600 ${Math.max(9, Math.round(sc * .09))}px "Avenir Next Condensed","Avenir Next",Arial,sans-serif`;
     g.textAlign = side < 0 ? 'right' : 'left';
-    g.fillStyle = i === sel ? 'rgba(255,190,110,.95)' : (n.live ? 'rgba(234,220,196,.6)' : 'rgba(234,220,196,.25)');
+    g.fillStyle = i === sel ? `rgba(${P.hot1},.95)` : (n.live ? `rgba(${P.bone},.6)` : `rgba(${P.bone},.25)`);
     g.fillText(n.num, pt[0] + side * r * 2.5, pt[1] + 3);
     if (i === sel || i === hover) {
-      g.font = `italic ${Math.max(14, Math.round(sc * .18))}px Didot,"Bodoni 72",Georgia,serif`; g.fillStyle = n.live ? 'rgba(234,220,196,.9)' : 'rgba(234,220,196,.45)';
+      g.font = `italic ${Math.max(14, Math.round(sc * .18))}px Didot,"Bodoni 72",Georgia,serif`; g.fillStyle = n.live ? `rgba(${P.bone},.9)` : `rgba(${P.bone},.45)`;
       g.fillText(n.live ? n.name : n.name + ' · asleep', pt[0] + side * r * 2.5, pt[1] + 3 + Math.max(14, sc * .18));
     }
   });
   const dp = [cx0, hy - (5.8 - DAAT[1]) * sc];
-  g.setLineDash([2, 4]); g.strokeStyle = `rgba(234,220,196,${.25 + Math.sin(T * 1.3) * .1 + daatPulse * .5})`; g.lineWidth = 1;
+  g.setLineDash([2, 4]); g.strokeStyle = `rgba(${P.bone},${.25 + Math.sin(T * 1.3) * .1 + daatPulse * .5})`; g.lineWidth = 1;
   g.beginPath(); g.arc(dp[0], dp[1], r * 1.2, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
   daatPulse *= .93; for (let i = 0; i < 10; i++) glow[i] *= .93;
   requestAnimationFrame(frame);
@@ -520,6 +552,14 @@ $('#silence').addEventListener('click', () => {
   held.clear(); dragging = false; dragNote = -1;
 });
 
+function setSkin(name) {
+  skinName = name; P = SKINS[name]; applySkinVars(); leather = makeLeather();
+  LIVE.forEach(i => { dials[i].grain = null; drawKnob(i); });
+  $('#skin').textContent = 'Skin: ' + name;
+  try { localStorage.setItem('god.skin', name); } catch (e) {}
+}
+$('#skin').textContent = 'Skin: ' + skinName;
+$('#skin').addEventListener('click', () => { const names = Object.keys(SKINS); setSkin(names[(names.indexOf(skinName) + 1) % names.length]); });
 $('#clicks').setAttribute('aria-pressed', String(clicksOn));
 $('#clicks').addEventListener('click', () => { clicksOn = !clicksOn; $('#clicks').setAttribute('aria-pressed', String(clicksOn)); try { localStorage.setItem('god.clicks', clicksOn ? '1' : '0'); } catch (e) {} if (clicksOn) detentFeedback(false); });
 $('#hint').textContent = 'Drag the Tree to play · A–K + W–U type notes · hold one, press another to slide';
