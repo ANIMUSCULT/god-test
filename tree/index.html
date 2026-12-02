@@ -190,7 +190,7 @@ const NODES = [
   { num:'VI',   name:'Beauty',        fn:'Pad',     id:6, v:.70, info:'The lush analog pad: level, width and detune.', fmt:fmtPct },
   { num:'VII',  name:'Victory' },
   { num:'VIII', name:'Splendour',     fn:'Glide',   id:2, v:.40, info:'Slide time. A slide never restarts the note.',      fmt:v => Math.round((.02 + v*v*.38) * 1000) + ' ms' },
-  { num:'IX',   name:'Foundation',    fn:'Sub',     id:1, v:.72, info:'Level of the clean mono sub.',                      fmt:v => (-24 + 24*v).toFixed(1) + ' dB' },
+  { num:'IX',   name:'Foundation',    fn:'Sub',     id:1, v:.72, info:'Level of the clean mono sub. All the way down is off.',                    fmt:v => v < .0125 ? 'off' : (-24 + 24*v).toFixed(1) + ' dB' },
   { num:'X',    name:'Kingdom' },
 ];
 NODES.forEach(n => { n.live = n.id !== undefined; if (n.live) n.def = n.v; });
@@ -452,7 +452,7 @@ function spawn(node, shadow) {
 const vc = $('#vfd'), vx = vc.getContext('2d'), vl = document.createElement('canvas'), lx = vl.getContext('2d');
 const spec = new Float32Array(16), peakHold = new Float32Array(16), peakAge = new Float32Array(16);
 const SIGIL = [[0,0],[1,.15],[-1,.15],[1,.43],[-1,.43],[0,.57],[1,.71],[-1,.71],[0,.86],[0,1]];
-const SEG = { '0':'abcdef', '1':'bc', '2':'abdeg', '3':'abcdg', '4':'bcfg', '5':'acdfg', '6':'acdefg', '7':'abc', '8':'abcdefg', '9':'abcdfg', '-':'g', ' ':'' };
+const SEG = { '0':'abcdef', '1':'bc', '2':'abdeg', '3':'abcdg', '4':'bcfg', '5':'acdfg', '6':'acdefg', '7':'abc', '8':'abcdefg', '9':'abcdfg', '-':'g', ' ':'', 'O':'abcdef', 'F':'aefg' };
 const VFONT = '"Avenir Next Condensed","DIN Alternate","Arial Narrow",sans-serif';
 let dotPat = null, dotKey = '', lamp808 = 0, lastSubLv = 0, vfdDpr = 1, vfdBoot = reduced ? -1e9 : performance.now();
 function sizeVFD() {
@@ -524,7 +524,7 @@ function drawVFD(now) {
   const rightW = Math.max(w * .19, lampW), rx = w * .975 - rightW;
   const sw = w * .235, sx = rx - w * .025 - sw;
   // C: 7-segment readout of the dial under your hand
-  const m = (n.fmt(n.v) || '').match(/^(-?[\d.]+)\s*(.*)$/) || ['', '', ''];
+  const fv = n.fmt(n.v) || '', m = fv.match(/^(-?[\d.]+)\s*(.*)$/) || ['', fv.toUpperCase(), ''];   // e.g. 'off' shows as OFF
   const unit = test ? '' : m[2].toUpperCase();
   lx.font = `700 ${Math.round(h * .17 * u)}px ${VFONT}`; const uw = lx.measureText('KHZ').width;
   const c0 = Math.max(w * .3, blockEnd + w * .028), avail = sx - w * .02 - c0 - uw;
