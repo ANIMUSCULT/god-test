@@ -44,7 +44,7 @@ h1{font-family:var(--f-display);font-weight:500;font-size:26px;letter-spacing:.5
 .wake button{font-family:var(--f-display);font-weight:600;font-size:13px;letter-spacing:.6em;padding:22px 26px 22px 34px;color:var(--bone);background:radial-gradient(circle at 50% 35%,#2a1712,#0c0708 70%);border:1px solid rgba(255,106,26,.55);border-radius:999px;cursor:pointer;box-shadow:0 0 60px rgba(255,106,26,.28);text-transform:uppercase}
 .wake p{margin:14px 0 0;text-align:center;color:var(--ash);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase}
 .dial{display:grid;justify-items:center;gap:2px;padding:4px;cursor:ns-resize;touch-action:none}
-.dial canvas{width:172px;height:172px;max-width:100%;transition:filter .3s}
+.dial canvas{width:min(172px,19vh);height:min(172px,19vh);max-width:100%;transition:filter .3s}
 .dial.on canvas{filter:drop-shadow(0 0 16px rgba(255,106,26,.22))}
 .dial .num{font-family:var(--f-display);font-weight:600;font-size:10px;letter-spacing:.3em;color:var(--ember)}
 .dial .name{font-family:var(--f-name);font-style:italic;font-size:21px;line-height:1.05}
@@ -134,7 +134,7 @@ const NODES = [
   { num:'I',    name:'Crown' },
   { num:'II',   name:'Wisdom' },
   { num:'III',  name:'Understanding', fn:'Body',    id:3, v:.80, info:'How long the 808 rings.',                          fmt:v => (.2 + v*v*4).toFixed(2) + ' s' },
-  { num:'IV',   name:'Mercy' },
+  { num:'IV',   name:'Mercy',         fn:'Space',   id:4, v:.30, info:'A dark cathedral on the grit. The sub stays dry and solid.', fmt:v => (1.2 + v*v*6.8).toFixed(1) + ' s' },
   { num:'V',    name:'Severity',      fn:'Leather', id:0, v:.50, info:'Grit on the 808 mids. The sub underneath stays clean.', fmt:fmtPct },
   { num:'VI',   name:'Beauty' },
   { num:'VII',  name:'Victory' },
@@ -319,8 +319,8 @@ function asleepNote(parent, idx) {
   p.innerHTML = 'Asleep, not built yet<br>' + idx.map(i => `<b>${NODES[i].num}</b> ${NODES[i].name}`).join(' · ');
   parent.appendChild(p);
 }
-[4, 7].forEach(i => makeDial(i, $('#colL'))); asleepNote($('#colL'), [0, 1, 3]);
-[2, 8].forEach(i => makeDial(i, $('#colR'))); asleepNote($('#colR'), [5, 6, 9]);
+[2, 4, 7].forEach(i => makeDial(i, $('#colL'))); asleepNote($('#colL'), [0, 5]);
+[3, 8].forEach(i => makeDial(i, $('#colR'))); asleepNote($('#colR'), [1, 6, 9]);
 function sizeKnobs() { const dpr = Math.min(devicePixelRatio || 1, 2); LIVE.forEach(i => { const d = dials[i], s = Math.round(d.cv.clientWidth * dpr) || 300; d.cv.width = d.cv.height = s; d.grain = null; drawKnob(i); }); }
 LIVE.forEach(j => dials[j].el.classList.toggle('on', j === sel));
 readout();
