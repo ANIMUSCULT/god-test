@@ -27,7 +27,10 @@ header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:ce
 @media (max-width:1100px){ header{grid-template-columns:auto auto} .headunit{grid-column:1/-1;grid-row:2;max-width:none} header .controls{justify-self:end} }
 .headunit{justify-self:center;width:100%;max-width:660px;display:flex;flex-direction:column;gap:6px;min-width:0}
 /* radio preset buttons: number on the cap, the sound's name silk-screened under it, an LED pip when active */
-.presets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.presets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) 0 repeat(2,minmax(0,1.15fr));gap:6px}
+.pbtn.mode .n{font-size:9px;letter-spacing:.22em;color:var(--ash)}
+.pbtn.mode .t{font-size:8.5px;color:rgb(var(--bone-rgb))}
+.pbtn.mode[aria-pressed="true"] .t{color:rgb(var(--amber-rgb))}
 .pbtn{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 5px;min-width:0;font-family:var(--f-display);color:rgba(var(--bone-rgb),.82);
   background:linear-gradient(180deg,#2c2628 0%,#151113 47%,#0a0708 53%,#17120f 100%);border:1px solid #000;border-radius:3px;cursor:pointer;touch-action:none;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.11),inset 0 -1px 0 rgba(0,0,0,.6),0 2px 0 #050304,0 4px 10px rgba(0,0,0,.6);transition:transform .06s,box-shadow .06s}
@@ -114,7 +117,6 @@ footer .tempo{font-family:var(--f-display);font-weight:600;letter-spacing:.24em;
     </div>
     <div class="controls">
       <button class="btn" id="demo" aria-pressed="false" hidden>Demo riff</button>
-      <button class="btn" id="src" hidden title="Da'at: which 808 plays. GOD's synthesized black leather, or one recorded from your songs">808: Synth</button>
       <button class="btn" id="skin" title="Switch colour skin (Ember is the saved original)">Skin: Ember</button>
       <button class="btn" id="clicks" aria-pressed="true" title="Detent clicks (interface sound only)">Clicks</button>
       <button class="btn" id="silence">Silence</button>
@@ -568,7 +570,7 @@ function drawVFD(now) {
   const nodeLine = `${n.num} ${n.name.toUpperCase()}`; lx.fillText(nodeLine, bx, h * .84);
   const blockEnd = bx + Math.max(pw, lx.measureText(nodeLine).width);
   // right-hand zone width: whatever the lamps need, at least 19%
-  const LAMPS = ['808', 'PAD', 'SPACE', 'ST'];
+  const LAMPS = ['808', voiceState ? VOICES[voiceState] : 'PAD', 'SPACE', 'ST'];
   lx.font = `700 ${Math.round(h * .13 * u)}px ${VFONT}`;
   const lampW = LAMPS.reduce((t, nm) => t + lx.measureText(nm).width + h * .16 * u, 0) + h * .08 * u * 3;
   const rightW = Math.max(w * .19, lampW), rx = w * .975 - rightW;
@@ -612,7 +614,7 @@ function drawVFD(now) {
   });
   if (lv.sub > lastSubLv + .08) lamp808 = 1;
   lastSubLv = lv.sub * .9 + lastSubLv * .1; lamp808 *= .88;
-  const lamps = [[srcState ? 'REC' : '808', Math.max(lamp808, lv.sub > .2 ? .5 : 0)], ['PAD', lv.mid > .22 ? .9 : 0],
+  const lamps = [[srcState ? 'REC' : '808', Math.max(lamp808, lv.sub > .2 ? .5 : 0)], [voiceState ? VOICES[voiceState] : 'PAD', lv.mid > .22 ? .9 : 0],
                  ['SPACE', NODES[3].v > .02 ? .5 + NODES[3].v * .5 : 0], ['ST', NODES[3].v > .02 || NODES[5].v > .05 ? .9 : 0]];
   lx.font = `700 ${Math.round(h * .13 * u)}px ${VFONT}`; vx.font = lx.font;
   let lxp = rx; const ly = h * .7, lh = h * .2 * Math.max(u, .85);
@@ -774,6 +776,7 @@ if (juce) juce.addEventListener('godState', s => {
   if (typeof s.ui === 'string' && s.ui !== lastUi) { lastUi = s.ui; if (s.ui) applyUi(s.ui, true); }
   if (s.kits && !Bridge.kitNames) { Bridge.kitNames = s.kits; if (Bridge.onKit) Bridge.onKit(s.kits.length); }
   if (s.p && Bridge.kitNames) syncSource(s.p[SRC_ID], s.p[KIT_ID]);   // follow the host (automation, saved sessions)
+  if (s.p) { syncVoice(s.p[VOICE_ID]); if (s.p[LEAD_ID] !== undefined) leadLevel = s.p[LEAD_ID]; }
   lv.sub += ((s.sub || 0) - lv.sub) * .4; lv.mid += ((s.mid || 0) - lv.mid) * .4; lv.peak = s.peak || 0; if (s.bands) lv.bands = s.bands;
 });
 
@@ -783,6 +786,7 @@ async function wake() {
   await Bridge.start();
   if (!reduced) vfdBoot = performance.now();   // the head unit's power-on self test
   LIVE.forEach(i => Bridge.send({ t:'p', id:NODES[i].id, v:NODES[i].v }));
+  Bridge.send({ t:'p', id:VOICE_ID, v:voiceState / 3 }); Bridge.send({ t:'p', id:LEAD_ID, v:leadLevel });   // Keys, chosen before waking
   $('#wake').hidden = true; $('#demo').hidden = false;
   for (let i = 0; i < 10; i++) glow[i] = NODES[i].live ? 1 : .4;
   burst(9, 14);
@@ -811,8 +815,8 @@ function setSource(state, quiet) {
   srcState = names.length ? state % (names.length + 1) : 0;
   Bridge.send({ t:'p', id:SRC_ID, v: srcState ? 1 : 0 });
   if (srcState) Bridge.send({ t:'p', id:KIT_ID, v: (srcState - .5) / names.length });
-  const label = srcState ? names[srcState - 1] : 'Synth';
-  $('#src').textContent = '808: ' + label;
+  const label = srcState ? names[srcState - 1] : 'SYNTH';
+  $('#src .t').textContent = label;
   $('#src').setAttribute('aria-pressed', srcState ? 'true' : 'false');
   if (quiet) return;
   markEdited();
@@ -826,23 +830,42 @@ function syncSource(src, kit) {
   const state = src > .5 ? Math.min(names.length - 1, Math.floor((kit || 0) * names.length)) + 1 : 0;
   if (state === srcState) return;
   srcState = state;
-  $('#src').textContent = '808: ' + (state ? names[state - 1] : 'Synth');
+  $('#src .t').textContent = state ? names[state - 1] : 'SYNTH';
   $('#src').setAttribute('aria-pressed', state ? 'true' : 'false');
 }
-Bridge.onKit = count => { if (count > 0 && Bridge.kitNames) { $('#src').hidden = false; markButtons(); } };
+Bridge.onKit = count => { if (count > 0 && Bridge.kitNames) { $('#src').disabled = false; markButtons(); } };
+
+/* ---------- Keys: what plays from C4 up. Pad (every note plays the pad over the 808), or a melody voice ---------- */
+const VOICE_ID = 12, LEAD_ID = 13, VOICES = ['PAD', 'BELL', 'LINE', 'GLASS'];
+let voiceState = 0, leadLevel = .7;
+function setVoice(state, quiet) {
+  voiceState = ((state % VOICES.length) + VOICES.length) % VOICES.length;
+  Bridge.send({ t:'p', id:VOICE_ID, v: voiceState / 3 });
+  showVoice();
+  // musical typing follows: a melody voice lives from C4 up, the pad and 808 down low
+  if (voiceState && octave < 5) { held.forEach(n => noteOff(n)); held.clear(); octave = 5; octaveLabel(); }
+  else if (!voiceState && octave >= 5) { held.forEach(n => noteOff(n)); held.clear(); octave = 2; octaveLabel(); }
+  if (quiet) return;
+  markEdited();
+  const name = VOICES[voiceState][0] + VOICES[voiceState].slice(1).toLowerCase();
+  $('#now').innerHTML = `<b>Keys</b><i>${name}</i>` + (voiceState ? 'Notes from C4 up play the melody voice; below C4, the pad and the 808.' : 'Every note plays the pad, with the 808 underneath.');
+  glow[6] = 1; burst(6, 6);
+}
+function showVoice() { $('#keys .t').textContent = VOICES[voiceState]; $('#keys').setAttribute('aria-pressed', voiceState ? 'true' : 'false'); }
+function syncVoice(v) { if (v === undefined) return; const st = Math.max(0, Math.min(3, Math.round(v * 3))); if (st !== voiceState) { voiceState = st; showVoice(); } }
 
 /* ---------- Radio presets: six chrome buttons under the display ----------
    Press: load the sound. Hold: store your current sound on that button (like storing a station). Option-hold: give the
    button its original sound back. Keys 1-6 recall too. Stored sounds live in the browser, and in the plug-in they are
    saved with the Live session. The six originals come from the genre recipes in docs/knowledge/sound-recipes/. */
-const PKEYS = { leather:0, sub:1, glide:2, body:3, space:4, tone:5, pad:6, medium:7, motion:8, glue:9, source:10, kit:11 };
+const PKEYS = { leather:0, sub:1, glide:2, body:3, space:4, tone:5, pad:6, medium:7, motion:8, glue:9, source:10, kit:11, voice:12, lead:13 };
 const FACTORY = [
-  { name:'CATHEDRAL',     v:{ leather:.50, sub:.72, glide:.40, body:.80, space:.50, tone:.45, pad:.70, medium:.30, motion:.20, glue:.35, source:0, kit:0 } },
-  { name:'BLACK LEATHER', v:{ leather:.68, sub:.82, glide:.45, body:.88, space:.25, tone:.38, pad:.35, medium:.25, motion:.10, glue:.45, source:0, kit:0 } },
-  { name:'WITCH HOUSE',   v:{ leather:.40, sub:.70, glide:.60, body:.85, space:.78, tone:.28, pad:.85, medium:.70, motion:.45, glue:.40, source:0, kit:0 } },
-  { name:'NIGHT DRIVE',   v:{ leather:.45, sub:.62, glide:.30, body:.55, space:.55, tone:.62, pad:.80, medium:.25, motion:.45, glue:.40, source:0, kit:0 } },
-  { name:'HALFTIME',      v:{ leather:.60, sub:.78, glide:.25, body:.45, space:.30, tone:.45, pad:.45, medium:.15, motion:.15, glue:.50, source:0, kit:0 } },
-  { name:'RECORDED',      v:{ leather:.50, sub:.72, glide:.40, body:.80, space:.40, tone:.42, pad:.55, medium:.30, motion:.20, glue:.40, source:1, kit:.25 }, needsKit:true },
+  { name:'CATHEDRAL',     v:{ leather:.50, sub:.72, glide:.40, body:.80, space:.50, tone:.45, pad:.70, medium:.30, motion:.20, glue:.35, source:0, kit:0, voice:0, lead:.7 } },
+  { name:'BLACK LEATHER', v:{ leather:.68, sub:.82, glide:.45, body:.88, space:.25, tone:.38, pad:.35, medium:.25, motion:.10, glue:.45, source:0, kit:0, voice:0, lead:.7 } },
+  { name:'WITCH HOUSE',   v:{ leather:.40, sub:.70, glide:.60, body:.85, space:.78, tone:.28, pad:.85, medium:.70, motion:.45, glue:.40, source:0, kit:0, voice:0, lead:.7 } },
+  { name:'NIGHT DRIVE',   v:{ leather:.45, sub:.62, glide:.30, body:.55, space:.55, tone:.62, pad:.80, medium:.25, motion:.45, glue:.40, source:0, kit:0, voice:0, lead:.7 } },
+  { name:'HALFTIME',      v:{ leather:.60, sub:.78, glide:.25, body:.45, space:.30, tone:.45, pad:.45, medium:.15, motion:.15, glue:.50, source:0, kit:0, voice:0, lead:.7 } },
+  { name:'RECORDED',      v:{ leather:.50, sub:.72, glide:.40, body:.80, space:.40, tone:.42, pad:.55, medium:.30, motion:.20, glue:.40, source:1, kit:.25, voice:0, lead:.7 }, needsKit:true },
 ];
 let slots = FACTORY.map(() => null);   // sounds stored on the buttons (null: the original)
 let current = 0, presetName = FACTORY[0].name, edited = false, lastUi = null;
@@ -855,6 +878,7 @@ function snapshot() {
   const v = {}, names = Bridge.kitNames || [];
   for (const [key, id] of Object.entries(PKEYS)) { const i = byParam[id]; if (i !== undefined) v[key] = NODES[i].v; }
   v.source = srcState ? 1 : 0; v.kit = srcState && names.length ? (srcState - .5) / names.length : 0;
+  v.voice = voiceState / 3; v.lead = leadLevel;
   return v;
 }
 function loadPreset(k) {
@@ -864,6 +888,8 @@ function loadPreset(k) {
   for (const [key, id] of Object.entries(PKEYS)) { const i = byParam[id]; if (i !== undefined && p.v[key] !== undefined) setNode(i, p.v[key], false, true); }
   const names = Bridge.kitNames || [];
   setSource((p.v.source || 0) > .5 && names.length ? Math.min(names.length - 1, Math.floor((p.v.kit || 0) * names.length)) + 1 : 0, true);
+  setVoice(Math.round((p.v.voice || 0) * 3), true);
+  leadLevel = p.v.lead === undefined ? .7 : p.v.lead; Bridge.send({ t:'p', id:LEAD_ID, v:leadLevel });
   PRE.loading = false;
   current = k; presetName = p.name; edited = false;
   if (!reduced) vfdBoot = performance.now() - 450;   // the name types in, like the head unit tuning
@@ -897,7 +923,7 @@ function applyUi(j, withCurrent) {
 const presetBar = $('#presets');
 FACTORY.forEach((f, k) => {
   const b = document.createElement('button');
-  b.className = 'pbtn'; b.innerHTML = `<span class="n">${k + 1}</span><span class="t"></span>`;
+  b.className = 'pbtn preset'; b.innerHTML = `<span class="n">${k + 1}</span><span class="t"></span>`;
   let timer = 0, fired = false;
   b.addEventListener('pointerdown', e => {
     if (b.disabled) return;
@@ -910,8 +936,15 @@ FACTORY.forEach((f, k) => {
   b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); loadPreset(k); } });
   presetBar.appendChild(b);
 });
+// mode buttons, after a gap: Da'at (the 808's source) and Keys (what plays above C4)
+presetBar.appendChild(document.createElement('span'));
+presetBar.insertAdjacentHTML('beforeend',
+  '<button class="pbtn mode" id="src" disabled title="Da&#39;at: which 808 plays. GOD&#39;s synthesized black leather, or one recorded from your songs (needs the kit)"><span class="n">808</span><span class="t">SYNTH</span></button>' +
+  '<button class="pbtn mode" id="keys" title="Keys: what plays from C4 up. Pad, or a melody voice: Bell (phonk cowbell), Line (darkwave), Glass (pluck)"><span class="n">KEYS</span><span class="t">PAD</span></button>');
+$('#src').addEventListener('click', () => setSource(srcState + 1));
+$('#keys').addEventListener('click', () => setVoice(voiceState + 1));
 function markButtons() {
-  [...presetBar.children].forEach((b, k) => {
+  [...presetBar.querySelectorAll('.preset')].forEach((b, k) => {
     const p = sound(k), off = !!(FACTORY[k].needsKit && !slots[k] && !hasKit());
     b.querySelector('.t').textContent = p.name;
     b.setAttribute('aria-pressed', k === current ? 'true' : 'false');
@@ -924,7 +957,6 @@ function markButtons() {
 try { const st = JSON.parse(localStorage.getItem('god.presets') || 'null'); if (st && Array.isArray(st.slots) && st.slots.length === FACTORY.length) slots = st.slots; } catch (e) {}
 markButtons();
 PRE.ready = true;
-$('#src').addEventListener('click', () => setSource(srcState + 1));
 $('#clicks').setAttribute('aria-pressed', String(clicksOn));
 $('#clicks').addEventListener('click', () => { clicksOn = !clicksOn; $('#clicks').setAttribute('aria-pressed', String(clicksOn)); try { localStorage.setItem('god.clicks', clicksOn ? '1' : '0'); } catch (e) {} if (clicksOn) detentFeedback(false); });
 $('#hint').textContent = 'Drag the Tree to play · A–K + W–U type notes · hold one, press another to slide';
