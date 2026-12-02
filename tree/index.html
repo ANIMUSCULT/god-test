@@ -23,15 +23,32 @@
 html,body{height:100%;margin:0}
 body{background:var(--void);color:var(--bone);font:12px/1.45 var(--f-mono);overflow:hidden;user-select:none;-webkit-user-select:none}
 .app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px}
+@media (max-width:1100px){ header{grid-template-columns:auto auto} .vfd-bezel{grid-column:1/-1;grid-row:2;max-width:none} header .controls{justify-self:end} }
+.vfd-bezel{position:relative;height:66px;width:100%;max-width:660px;justify-self:center;padding:5px;
+  clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);
+  background:linear-gradient(135deg,#f1ebe1 0%,#5d5651 28%,#dbd4c9 50%,#3b3633 74%,#a59d94 100%)}
+.vfd-bezel::before,.vfd-bezel::after{content:"";position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;z-index:2;
+  background:radial-gradient(circle at 35% 30%,#f6f1e8,#6b645e 60%,#1c1918);box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+.vfd-bezel::before{left:-1px}.vfd-bezel::after{right:-1px}
+#vfd{display:block;width:100%;height:100%;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
 .mark{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
 h1{font-family:var(--f-display);font-weight:500;font-size:26px;letter-spacing:.5em;margin:0}
 .cat{font-size:10.5px;letter-spacing:.16em;color:var(--ash);text-transform:uppercase}
 .cat b{color:var(--ember);font-weight:500}
 .controls{display:flex;gap:8px;flex-wrap:wrap}
-.btn{font-family:var(--f-display);font-weight:600;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--bone);background:linear-gradient(#1b1316,#0c0809);border:1px solid var(--hair);padding:8px 13px;border-radius:3px;cursor:pointer}
-.btn:hover{border-color:rgba(var(--ember-rgb),.45)}
-.btn[aria-pressed="true"]{color:var(--void);background:linear-gradient(var(--amber),var(--ember));border-color:var(--ember)}
+@media (max-width:1500px){ .mark{flex-direction:column;align-items:flex-start;gap:3px} .cat{max-width:215px;font-size:9.5px;letter-spacing:.14em;line-height:1.5}
+  .btn{padding:15px 10px 7px;letter-spacing:.16em} }
+/* chrome radio push-buttons with an LED pip */
+.btn{position:relative;font-family:var(--f-display);font-weight:700;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(var(--bone-rgb),.8);
+  background:linear-gradient(180deg,#2c2628 0%,#151113 47%,#0a0708 53%,#17120f 100%);border:1px solid #000;border-radius:3px;padding:17px 13px 8px;cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.11),inset 0 -1px 0 rgba(0,0,0,.6),0 2px 0 #050304,0 5px 12px rgba(0,0,0,.65);transition:transform .06s,box-shadow .06s,color .2s}
+.btn::before{content:"";position:absolute;top:7px;left:50%;width:16px;height:3px;margin-left:-8px;border-radius:2px;background:rgba(var(--ember-rgb),.16)}
+.btn:hover{color:rgb(var(--bone-rgb))}
+.btn:hover::before{background:rgba(var(--ember-rgb),.35)}
+.btn[aria-pressed="true"]{color:rgb(var(--bone-rgb))}
+.btn[aria-pressed="true"]::before{background:rgb(var(--amber-rgb));box-shadow:0 0 6px rgba(var(--ember-rgb),.95),0 0 16px rgba(var(--ember-rgb),.5)}
+.btn:active{transform:translateY(1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 0 #050304,0 2px 6px rgba(0,0,0,.6)}
 .btn:focus-visible,.dial:focus-visible{outline:1px solid var(--amber);outline-offset:2px}
 .face{display:grid;grid-template-columns:minmax(190px,230px) minmax(0,1fr) minmax(190px,230px);gap:14px;min-height:0}
 .col{display:flex;flex-direction:column;gap:10px;min-height:0;justify-content:center}
@@ -59,6 +76,7 @@ h1{font-family:var(--f-display);font-weight:500;font-size:26px;letter-spacing:.5
 footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--ash);font-size:10.5px}
 footer .tempo{font-family:var(--f-display);font-weight:600;letter-spacing:.24em;color:var(--bone)}
 @media (max-width:900px){
+  header{grid-template-columns:1fr} .vfd-bezel{max-width:none}
   body{overflow:auto} .app{height:auto;min-height:100%}
   .face{grid-template-columns:1fr 1fr} .stage{grid-column:1/-1;order:-1;height:60vh;min-height:340px}
   .dial canvas{width:128px;height:128px} .readout .hint{display:none}
@@ -69,6 +87,7 @@ footer .tempo{font-family:var(--f-display);font-weight:600;letter-spacing:.24em;
 <div class="app">
   <header>
     <div class="mark"><h1>GOD</h1><div class="cat"><b>The Tree</b> · ANM-001 · As above, so below</div></div>
+    <div class="vfd-bezel"><canvas id="vfd" aria-label="Display: preset, node, spectrum and levels"></canvas></div>
     <div class="controls">
       <button class="btn" id="demo" aria-pressed="false" hidden>Demo riff</button>
       <button class="btn" id="skin" title="Switch colour skin (Ember is the saved original)">Skin: Ember</button>
@@ -100,12 +119,12 @@ const SKINS = {
            spark:'255,200,130', strand:'255,140,60', lit:'255,170,92', tickMajor:'255,172,72', tickMinor:'255,122,40',
            blood:'138,26,7', blood2:'160,34,8', shStrand:'255,90,20', shSpark:'255,80,20', stitch:'214,120,52',
            bone:'234,220,196', ash:'141,124,114', sheen:'255,236,214', bevel:'255,226,196', grainHi:'96,66,54', leather:'19,13,14',
-           coreHi:'255,210,154', coreLo:'106,26,6', coreMidA:'255,110,30', coreMidB:'255,170,30', stage:'#1c0d08', wakebg:'#2a1712' },
+           coreHi:'255,210,154', coreLo:'106,26,6', coreMidA:'255,110,30', coreMidB:'255,170,30', stage:'#1c0d08', wakebg:'#2a1712', vfd:'255,176,74', vfdHot:'255,92,40' },
   Blood: { void:'4,2,3', ember:'226,30,38', amber:'255,96,84', glow:'235,58,50', hot1:'255,124,110', hot2:'255,118,104',
            spark:'255,150,138', strand:'232,50,46', lit:'255,92,80', tickMajor:'255,88,76', tickMinor:'210,34,40',
            blood:'96,4,8', blood2:'122,6,10', shStrand:'205,16,24', shSpark:'222,22,30', stitch:'150,28,32',
            bone:'228,212,206', ash:'128,110,108', sheen:'255,226,220', bevel:'255,214,208', grainHi:'70,38,40', leather:'11,7,8',
-           coreHi:'255,176,166', coreLo:'74,3,6', coreMidA:'226,34,40', coreMidB:'255,96,84', stage:'#140405', wakebg:'#22080a' },
+           coreHi:'255,176,166', coreLo:'74,3,6', coreMidA:'226,34,40', coreMidB:'255,96,84', stage:'#140405', wakebg:'#22080a', vfd:'255,52,44', vfdHot:'255,196,180' },
 };
 let skinName = 'Ember';
 try { if (SKINS[localStorage.getItem('god.skin')]) skinName = localStorage.getItem('god.skin'); } catch (e) {}
@@ -154,7 +173,9 @@ const Bridge = juce ? {
     const hz = this.ac.sampleRate / this.analyser.fftSize;
     const band = (lo, hi) => { let s = 0, n = 0; for (let i = Math.max(1, Math.floor(lo / hz)); i <= Math.floor(hi / hz); i++) { s += this.bins[i]; n++; } return n ? s / n / 255 : 0; };
     let pk = 0; for (let i = 0; i < this.wave.length; i++) pk = Math.max(pk, Math.abs(this.wave[i]));
-    return { sub: band(25, 100), mid: band(150, 3000), peak: pk };
+    const bands = [];
+    for (let b = 0; b < 16; b++) { const lo = 30 * Math.pow(400, b / 16), hi = 30 * Math.pow(400, (b + 1) / 16); bands.push(band(lo, Math.max(hi, lo + hz))); }
+    return { sub: band(25, 100), mid: band(150, 3000), peak: pk, bands };
   },
 };
 
@@ -353,6 +374,20 @@ function asleepNote(parent, idx) {
 [2, 4, 7].forEach(i => makeDial(i, $('#colL'))); asleepNote($('#colL'), [0]);
 $('#colR').classList.add('four');
 [1, 3, 5, 8].forEach(i => makeDial(i, $('#colR'))); asleepNote($('#colR'), [6, 9]);
+// Fit each dial column to its height, so four dials never spill into the header or the footer.
+function fitDials() {
+  ['#colL', '#colR'].forEach(sel => {
+    const col = $(sel), ds = [...col.querySelectorAll('.dial')];
+    ds.forEach(d => { d.querySelector('canvas').style.width = d.querySelector('canvas').style.height = ''; });
+    if (innerWidth <= 900 || !ds.length) return;
+    const cap = col.classList.contains('four') ? 150 : 172;
+    let extras = 0; ds.forEach(d => { extras += d.offsetHeight - d.querySelector('canvas').offsetHeight; });
+    [...col.children].forEach(c => { if (!c.classList.contains('dial')) extras += c.offsetHeight; });
+    extras += 10 * (col.children.length - 1);
+    const size = Math.max(56, Math.min(cap, Math.floor((col.clientHeight - extras) / ds.length)));
+    ds.forEach(d => { const c = d.querySelector('canvas'); c.style.width = c.style.height = size + 'px'; });
+  });
+}
 function sizeKnobs() { const dpr = Math.min(devicePixelRatio || 1, 2); LIVE.forEach(i => { const d = dials[i], s = Math.round(d.cv.clientWidth * dpr) || 300; d.cv.width = d.cv.height = s; d.grain = null; drawKnob(i); }); }
 LIVE.forEach(j => dials[j].el.classList.toggle('on', j === sel));
 readout();
@@ -408,12 +443,165 @@ function spawn(node, shadow) {
   const list = up.length ? up : ADJ[node];
   parts.push({ p:list[Math.floor(Math.random() * list.length)], from:node, u:0, sp:.5 + Math.random() * .9, life:1, shadow, prev:null });
 }
+
+/* ---------- Head unit display: an 80s high-end car-stereo VFD ----------
+   A Tree-of-Life sigil, the preset in dot matrix, a 7-segment readout of the dial under your hand, a 16-band
+   segmented spectrum with falling peaks, OUT/SUB ladders and boxed indicator lamps. Phosphor colour follows the skin.
+   Lit elements go to their own layer, get the dot mask, then bloom once. Flash-safe: one lamp test at power-on,
+   activity lamps on small areas only. */
+const vc = $('#vfd'), vx = vc.getContext('2d'), vl = document.createElement('canvas'), lx = vl.getContext('2d');
+const spec = new Float32Array(16), peakHold = new Float32Array(16), peakAge = new Float32Array(16);
+const SIGIL = [[0,0],[1,.15],[-1,.15],[1,.43],[-1,.43],[0,.57],[1,.71],[-1,.71],[0,.86],[0,1]];
+const SEG = { '0':'abcdef', '1':'bc', '2':'abdeg', '3':'abcdg', '4':'bcfg', '5':'acdfg', '6':'acdefg', '7':'abc', '8':'abcdefg', '9':'abcdfg', '-':'g', ' ':'' };
+const VFONT = '"Avenir Next Condensed","DIN Alternate","Arial Narrow",sans-serif';
+let dotPat = null, dotKey = '', lamp808 = 0, lastSubLv = 0, vfdDpr = 1, vfdBoot = reduced ? -1e9 : performance.now();
+function sizeVFD() {
+  vfdDpr = Math.min(devicePixelRatio || 1, 2);
+  vl.width = vc.width = Math.round(vc.clientWidth * vfdDpr); vl.height = vc.height = Math.round(vc.clientHeight * vfdDpr); dotPat = null;
+}
+function seg7(k, x, base, cw, ch, cells, pitch) {   // draws only the segments each cell lights; base = bottom edge
+  const t = cw * .2, gp = t * .2, sl = .12, hh = ch / 2;
+  const poly = (x0, pts) => { k.beginPath(); pts.forEach(([px, py], i) => { const X = x0 + px + (ch - py) * sl, Y = base - ch + py; i ? k.lineTo(X, Y) : k.moveTo(X, Y); }); k.closePath(); k.fill(); };
+  const H = (x0, y) => poly(x0, [[t/2 + gp, y], [t + gp, y - t/2], [cw - t - gp, y - t/2], [cw - t/2 - gp, y], [cw - t - gp, y + t/2], [t + gp, y + t/2]]);
+  const V = (x0, xx, y0, y1) => poly(x0, [[xx, y0 + gp], [xx + t/2, y0 + t/2 + gp], [xx + t/2, y1 - t/2 - gp], [xx, y1 - gp], [xx - t/2, y1 - t/2 - gp], [xx - t/2, y0 + t/2 + gp]]);
+  cells.forEach((cell, i) => {
+    const x0 = x + i * pitch, on = SEG[cell.c] || '';
+    if (on.includes('a')) H(x0, t/2); if (on.includes('g')) H(x0, hh); if (on.includes('d')) H(x0, ch - t/2);
+    if (on.includes('f')) V(x0, t/2, t/2, hh); if (on.includes('b')) V(x0, cw - t/2, t/2, hh);
+    if (on.includes('e')) V(x0, t/2, hh, ch - t/2); if (on.includes('c')) V(x0, cw - t/2, hh, ch - t/2);
+    if (cell.dp) poly(x0, [[cw + t * .25, ch - t * 1.1], [cw + t * 1.15, ch - t * 1.1], [cw + t * 1.15, ch - t * .1], [cw + t * .25, ch - t * .1]]);
+  });
+}
+function cellsOf(num, count) {
+  const cells = [];
+  for (const ch of num) { if (ch === '.') { if (cells.length) cells[cells.length - 1].dp = true; } else cells.push({ c: ch in SEG ? ch : ' ', dp: false }); }
+  while (cells.length < count) cells.unshift({ c: ' ', dp: false });
+  return cells.slice(-count);
+}
+function drawVFD(now) {
+  const w = vc.width, h = vc.height, d = vfdDpr; if (!w || !h) return;
+  const ph = P.vfd, hot = P.vfdHot, Lc = a => `rgba(${ph},${a})`, Hc = a => `rgba(${hot},${a})`, ghost = Lc(.075);
+  const u = Math.min(1, w / (h * 9.4));   // shrink type a little on narrow displays
+  const bt = (now - vfdBoot) / 1000, test = bt >= 0 && bt < .45, booting = bt >= 0 && bt < 1.3;
+  const sweep = booting && !test ? (bt - .45) / .85 : 1;
+  if (!dotPat || dotKey !== ph) {   // the ghost matrix: unlit dots faintly visible, like real phosphor
+    const c = document.createElement('canvas'), q = Math.max(3, Math.round(2.5 * d)), line = Math.max(1, Math.round(d * .8));
+    c.width = c.height = q; const k = c.getContext('2d'); k.fillStyle = Lc(.05); k.fillRect(0, 0, q - line, q - line);
+    dotPat = vx.createPattern(c, 'repeat'); dotKey = ph;
+  }
+  // glass and ghost layer
+  let g = vx.createRadialGradient(w * .3, -h * .3, 0, w * .45, h * .5, w * .75);
+  g.addColorStop(0, '#17110e'); g.addColorStop(1, '#030202'); vx.fillStyle = g; vx.fillRect(0, 0, w, h);
+  vx.fillStyle = dotPat; vx.fillRect(0, 0, w, h);
+  lx.clearRect(0, 0, w, h);
+  // A: the sigil
+  const sgH = h * .74, sgY = h * .13, sgW = sgH * .21, sgX = w * .028 + sgW;
+  const n = NODES[hover >= 0 && NODES[hover].live ? hover : sel], ni = NODES.indexOf(n);
+  const at = i => [sgX + SIGIL[i][0] * sgW, sgY + SIGIL[i][1] * sgH];
+  lx.lineWidth = Math.max(1, d * .9); vx.lineWidth = lx.lineWidth;
+  PATHS.forEach(([i, j]) => {
+    const live = NODES[i].live && NODES[j].live || test, k = live ? lx : vx;
+    k.strokeStyle = live ? Lc(.42) : ghost; k.beginPath(); k.moveTo(...at(i)); k.lineTo(...at(j)); k.stroke();
+  });
+  SIGIL.forEach((_, i) => {
+    const live = NODES[i].live || test, k = live ? lx : vx, [x, y] = at(i), me = i === ni;
+    k.fillStyle = !live ? ghost : me ? Hc(1) : Lc(.85);
+    k.beginPath(); k.arc(x, y, (me ? 2.6 : 1.8) * d, 0, Math.PI * 2); k.fill();
+  });
+  // B: preset and node
+  const bx = sgX + sgW + w * .03;
+  const preset = test ? 'GOD' : 'CATHEDRAL'.slice(0, booting ? Math.ceil(9 * sweep) : 9);
+  lx.textAlign = 'left'; lx.textBaseline = 'alphabetic';
+  lx.font = `700 ${Math.round(h * .34 * u)}px ${VFONT}`; lx.fillStyle = Lc(1); lx.fillText(preset, bx, h * .47);
+  const pw = lx.measureText('CATHEDRAL').width;
+  lx.font = `600 ${Math.round(h * .19 * u)}px ${VFONT}`; lx.fillStyle = Lc(.82);
+  const nodeLine = `${n.num} ${n.name.toUpperCase()}`; lx.fillText(nodeLine, bx, h * .84);
+  const blockEnd = bx + Math.max(pw, lx.measureText(nodeLine).width);
+  // right-hand zone width: whatever the lamps need, at least 19%
+  const LAMPS = ['808', 'PAD', 'SPACE', 'ST'];
+  lx.font = `700 ${Math.round(h * .13 * u)}px ${VFONT}`;
+  const lampW = LAMPS.reduce((t, nm) => t + lx.measureText(nm).width + h * .16 * u, 0) + h * .08 * u * 3;
+  const rightW = Math.max(w * .19, lampW), rx = w * .975 - rightW;
+  const sw = w * .235, sx = rx - w * .025 - sw;
+  // C: 7-segment readout of the dial under your hand
+  const m = (n.fmt(n.v) || '').match(/^(-?[\d.]+)\s*(.*)$/) || ['', '', ''];
+  const unit = test ? '' : m[2].toUpperCase();
+  lx.font = `700 ${Math.round(h * .17 * u)}px ${VFONT}`; const uw = lx.measureText('KHZ').width;
+  const c0 = Math.max(w * .3, blockEnd + w * .028), avail = sx - w * .02 - c0 - uw;
+  let ch = h * .58, cw = ch * .46, pitch = cw * 1.38;
+  if (pitch * 4 > avail) { pitch = avail / 4; cw = pitch / 1.38; ch = cw / .46; }
+  const base = h * .5 + ch / 2;
+  vx.fillStyle = ghost; seg7(vx, c0, base, cw, ch, cellsOf('8.8.8.8.', 4), pitch);
+  lx.fillStyle = Lc(1); seg7(lx, c0, base, cw, ch, test ? cellsOf('8.8.8.8.', 4) : cellsOf(m[1], 4), pitch);
+  lx.fillStyle = Lc(.85); lx.fillText(unit, c0 + pitch * 4 + w * .004, base);
+  // D: 16-band spectrum with falling peak dots
+  const segs = 10, bw = sw / 16, sy = h * .1, sh = h * .68;
+  for (let b = 0; b < 16; b++) {
+    let target = lv.bands ? clamp((lv.bands[b] - .18) / .7) : clamp(lv.mid * .8 + (b < 4 ? lv.sub * .6 : 0));
+    if (test) target = 1; else if (booting) target = Math.max(target, Math.exp(-Math.pow((b / 15 - sweep * 1.3 + .15) * 5, 2)));
+    spec[b] += (target - spec[b]) * (target > spec[b] ? .55 : .14);
+    if (spec[b] >= peakHold[b]) { peakHold[b] = spec[b]; peakAge[b] = 0; } else if ((peakAge[b] += 1) > 24) peakHold[b] = Math.max(0, peakHold[b] - .02);
+    const on = Math.round(spec[b] * segs), pk = Math.min(segs - 1, Math.round(peakHold[b] * segs) - 1);
+    for (let k = 0; k < segs; k++) {
+      const x = sx + b * bw + bw * .12, y = sy + sh - (k + 1) * (sh / segs) + d, ww = bw * .76, hh2 = sh / segs - 1.6 * d;
+      if (k < on || (k === pk && peakHold[b] > .08)) { lx.fillStyle = k >= segs - 2 ? Hc(1) : Lc(k === pk && k >= on ? .8 : .95); lx.fillRect(x, y, ww, hh2); }
+      else { vx.fillStyle = ghost; vx.fillRect(x, y, ww, hh2); }
+    }
+  }
+  // E: ladders and lamps
+  const lw = rightW;
+  lx.font = `700 ${Math.round(h * .15 * u)}px ${VFONT}`;
+  [['OUT', lv.peak], ['SUB', lv.sub]].forEach(([name, v], row) => {
+    const y = h * (.13 + row * .23), cells = 14, lab = h * .42 * u, cwid = (lw - lab) / cells;
+    const lvl = test ? 1 : booting ? Math.max(v, 1 - sweep) : v, on = Math.round(clamp(lvl) * cells);
+    lx.fillStyle = Lc(.78); lx.fillText(name, rx, y + h * .135);
+    for (let k = 0; k < cells; k++) {
+      const x = rx + lab + k * cwid, k2 = k < on ? lx : vx;
+      k2.fillStyle = k < on ? (k >= cells - 2 ? Hc(1) : Lc(.92)) : ghost; k2.fillRect(x, y + h * .03, cwid * .68, h * .12);
+    }
+  });
+  if (lv.sub > lastSubLv + .08) lamp808 = 1;
+  lastSubLv = lv.sub * .9 + lastSubLv * .1; lamp808 *= .88;
+  const lamps = [['808', Math.max(lamp808, lv.sub > .2 ? .5 : 0)], ['PAD', lv.mid > .22 ? .9 : 0],
+                 ['SPACE', NODES[3].v > .02 ? .5 + NODES[3].v * .5 : 0], ['ST', NODES[3].v > .02 || NODES[5].v > .05 ? .9 : 0]];
+  lx.font = `700 ${Math.round(h * .13 * u)}px ${VFONT}`; vx.font = lx.font;
+  let lxp = rx; const ly = h * .7, lh = h * .2 * Math.max(u, .85);
+  lamps.forEach(([name, a]) => {
+    const tw = lx.measureText(name).width, bwid = tw + h * .16 * u, onl = test || a > .1, k = onl ? lx : vx;
+    k.strokeStyle = onl ? Lc(Math.min(1, .3 + a * .7)) : ghost; k.fillStyle = k.strokeStyle; k.lineWidth = Math.max(1, d * .9);
+    k.beginPath(); k.roundRect ? k.roundRect(lxp, ly, bwid, lh, h * .04) : k.rect(lxp, ly, bwid, lh); k.stroke();
+    k.textAlign = 'center'; k.fillText(name, lxp + bwid / 2, ly + lh * .78); k.textAlign = 'left';
+    lxp += bwid + h * .08 * u;
+  });
+  const alive = Math.floor(now / 1000) % 2 === 0 && Bridge.ready;
+  (alive ? lx : vx).fillStyle = alive ? Hc(1) : ghost;
+  (alive ? lx : vx).beginPath(); (alive ? lx : vx).arc(w * .985, h * .13, 2 * d, 0, Math.PI * 2); (alive ? lx : vx).fill();
+  // the dot mask on the lit layer (phosphor dots), then one bloom pass
+  lx.save(); lx.globalCompositeOperation = 'destination-out'; lx.fillStyle = 'rgba(0,0,0,.5)';
+  const q = Math.max(3, Math.round(2.5 * d)), line = Math.max(1, Math.round(d * .8));
+  for (let x = q - line; x < w; x += q) lx.fillRect(x, 0, line, h);
+  for (let y = q - line; y < h; y += q) lx.fillRect(0, y, w, line);
+  lx.restore();
+  vx.save(); vx.globalCompositeOperation = 'lighter';
+  vx.shadowColor = Lc(.9); vx.shadowBlur = 10 * d; vx.drawImage(vl, 0, 0);
+  vx.shadowBlur = 0; vx.globalAlpha = .55; vx.drawImage(vl, 0, 0); vx.restore();
+  // silk-screened legends on the glass (not phosphor)
+  vx.fillStyle = `rgba(${P.bone},.34)`; vx.font = `600 ${Math.round(h * .115)}px ${VFONT}`; vx.textAlign = 'center';
+  [['50', 50], ['200', 200], ['1K', 1000], ['4K', 4000], ['10K', 10000]].forEach(([t, f]) => vx.fillText(t, sx + Math.log(f / 30) / Math.log(400) * sw, h * .95));
+  vx.textAlign = 'left';
+  // depth: dark edges and a glass sheen
+  g = vx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(.18, 'rgba(0,0,0,0)'); g.addColorStop(.82, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.6)');
+  vx.fillStyle = g; vx.fillRect(0, 0, w, h);
+  g = vx.createLinearGradient(0, 0, w * .5, h * 1.2); g.addColorStop(0, 'rgba(255,255,255,.075)'); g.addColorStop(.42, 'rgba(255,255,255,.018)'); g.addColorStop(.43, 'rgba(255,255,255,0)');
+  vx.fillStyle = g; vx.fillRect(0, 0, w, h);
+}
 let lastPeak = 0;
 function frame(now) {
   T = now / 1000;
   animateDials();
+  drawVFD(now);
   const L = Bridge.kind === 'web' ? Bridge.levels() : null;
-  if (L) { lv.sub += (L.sub - lv.sub) * .3; lv.mid += (L.mid - lv.mid) * .3; lv.peak = L.peak; }
+  if (L) { lv.sub += (L.sub - lv.sub) * .3; lv.mid += (L.mid - lv.mid) * .3; lv.peak = L.peak; if (L.bands) lv.bands = L.bands; }
   if (lv.peak > lastPeak + .12) { glow[9] = Math.max(glow[9], .8); burst(9, 2); }
   lastPeak = lv.peak * .96 + lastPeak * .04;
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
@@ -533,13 +721,14 @@ cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', 
 if (juce) juce.addEventListener('godState', s => {
   if (!s) return;
   if (s.p) s.p.forEach((v, id) => { const i = byParam[id]; if (i !== undefined && !dials[i].el.matches(':active')) setNode(i, v, true); });
-  lv.sub += ((s.sub || 0) - lv.sub) * .4; lv.mid += ((s.mid || 0) - lv.mid) * .4; lv.peak = s.peak || 0;
+  lv.sub += ((s.sub || 0) - lv.sub) * .4; lv.mid += ((s.mid || 0) - lv.mid) * .4; lv.peak = s.peak || 0; if (s.bands) lv.bands = s.bands;
 });
 
 /* ---------- Waking (browser only: audio needs a click) ---------- */
 async function wake() {
   if (Bridge.ready) return;
   await Bridge.start();
+  if (!reduced) vfdBoot = performance.now();   // the head unit's power-on self test
   LIVE.forEach(i => Bridge.send({ t:'p', id:NODES[i].id, v:NODES[i].v }));
   $('#wake').hidden = true; $('#demo').hidden = false;
   for (let i = 0; i < 10; i++) glow[i] = NODES[i].live ? 1 : .4;
@@ -565,8 +754,8 @@ $('#clicks').addEventListener('click', () => { clicksOn = !clicksOn; $('#clicks'
 $('#hint').textContent = 'Drag the Tree to play · A–K + W–U type notes · hold one, press another to slide';
 if (Bridge.kind === 'web') { $('#wake').hidden = false; $('#where').textContent = 'The real GOD engine (C++ compiled to WebAssembly), running in your browser.'; }
 else { $('#where').textContent = 'The real GOD engine inside the plug-in. Click the Tree once if typed notes don’t play.'; Bridge.start(); }
-octaveLabel(); layout(); sizeKnobs();
-new ResizeObserver(layout).observe(stage); addEventListener('resize', sizeKnobs);
+octaveLabel(); layout(); fitDials(); sizeKnobs(); sizeVFD();
+new ResizeObserver(layout).observe(stage); addEventListener('resize', () => { fitDials(); sizeKnobs(); sizeVFD(); });
 requestAnimationFrame(frame);
 })();
 </script>
