@@ -436,9 +436,9 @@ function frame(now) {
   });
   D.forEach((q, i) => { g.fillStyle = `rgba(${P.blood2},${.25 + glow[i] * .4})`; g.beginPath(); g.arc(q[0], q[1], 2.5 + glow[i] * 3, 0, Math.PI * 2); g.fill(); });
 
-  const P = TP.map((_, i) => UP(i));
+  const NP = TP.map((_, i) => UP(i));
   PATHS.forEach((p, k) => {
-    const a = P[p[0]], b = P[p[1]], na = NODES[p[0]], nb = NODES[p[1]];
+    const a = NP[p[0]], b = NP[p[1]], na = NODES[p[0]], nb = NODES[p[1]];
     const hl = p[0] === sel || p[1] === sel || p[0] === hover || p[1] === hover;
     const awake = (na.live ? .5 : .15) + (nb.live ? .5 : .15);
     const life = (.35 + awake * .45 + (glow[p[0]] + glow[p[1]]) * .25) * (.8 + lv.peak * .6);
@@ -447,7 +447,7 @@ function frame(now) {
     g.strokeStyle = `rgba(${P.strand},${.28 * life})`; g.lineWidth = .9; strand(a, b, seed[k] + 2.1, amp * 1.4);
   });
   for (let n = parts.length - 1; n >= 0; n--) {
-    const q = parts[n], p = PATHS[q.p], fromA = p[0] === q.from, a = q.shadow ? D[p[0]] : P[p[0]], b = q.shadow ? D[p[1]] : P[p[1]];
+    const q = parts[n], p = PATHS[q.p], fromA = p[0] === q.from, a = q.shadow ? D[p[0]] : NP[p[0]], b = q.shadow ? D[p[1]] : NP[p[1]];
     q.u += q.sp * .016 * (1 + lv.mid);
     const pos = bez(a, ctrl(a, b, seed[q.p] + (q.shadow ? 3 : 0), q.shadow ? ampD : amp), b, clamp(fromA ? q.u : 1 - q.u));
     if (q.prev) { g.strokeStyle = q.shadow ? `rgba(${P.shSpark},${.35 * q.life})` : `rgba(${P.spark},${.85 * q.life})`; g.lineWidth = q.shadow ? 1.2 : 1.8; g.beginPath(); g.moveTo(q.prev[0], q.prev[1]); g.lineTo(pos[0], pos[1]); g.stroke(); }
@@ -461,7 +461,7 @@ function frame(now) {
     }
   }
   const r = Math.max(5, sc * .085);
-  P.forEach((pt, i) => {
+  NP.forEach((pt, i) => {
     const n = NODES[i], v = n.live ? n.v : 0, gl = glow[i], on = i === sel || i === hover;
     if (n.live) {
       const hr = r * (3 + gl * 1.6), hg = g.createRadialGradient(pt[0], pt[1], 0, pt[0], pt[1], hr);
@@ -473,7 +473,7 @@ function frame(now) {
     }
   });
   g.globalCompositeOperation = 'source-over';
-  P.forEach((pt, i) => {
+  NP.forEach((pt, i) => {
     const n = NODES[i], gl = glow[i], side = TP[i][0] < 0 ? -1 : 1;
     if (n.live) {
       const cg = g.createRadialGradient(pt[0] - r * .3, pt[1] - r * .3, 0, pt[0], pt[1], r);
