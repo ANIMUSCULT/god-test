@@ -25,39 +25,54 @@ body{background:var(--void);color:var(--bone);font:12px/1.45 var(--f-mono);overf
 .app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px}
 @media (max-width:1100px){ header{grid-template-columns:auto auto} .headunit{grid-column:1/-1;grid-row:2;max-width:none} header .controls{justify-self:end} }
-.headunit{justify-self:center;width:100%;max-width:660px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.headunit{justify-self:center;width:100%;max-width:690px;display:flex;flex-direction:column;gap:6px;min-width:0}
 /* radio preset buttons: number on the cap, the sound's name silk-screened under it, an LED pip when active */
-.presets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) 0 repeat(2,minmax(0,1.15fr));gap:6px}
-.pbtn.mode .n{font-size:9px;letter-spacing:.22em;color:var(--ash)}
+.presets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) 0 repeat(3,minmax(0,1.15fr));gap:6px}
+.pbtn.mode .n{font-size:9px;letter-spacing:.18em;color:var(--ash)}
 .pbtn.mode .t{font-size:8.5px;color:rgb(var(--bone-rgb))}
 .pbtn.mode[aria-pressed="true"] .t{color:rgb(var(--amber-rgb))}
 .pbtn{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 5px;min-width:0;font-family:var(--f-display);color:rgba(var(--bone-rgb),.82);
   background:linear-gradient(180deg,#2c2628 0%,#151113 47%,#0a0708 53%,#17120f 100%);border:1px solid #000;border-radius:3px;cursor:pointer;touch-action:none;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.11),inset 0 -1px 0 rgba(0,0,0,.6),0 2px 0 #050304,0 4px 10px rgba(0,0,0,.6);transition:transform .06s,box-shadow .06s}
 .pbtn .n{font-weight:700;font-size:12px;letter-spacing:.12em;line-height:1}
-.pbtn .t{font-size:7.5px;font-weight:600;letter-spacing:.06em;color:var(--ash);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;text-transform:uppercase}
+.pbtn .t{font-size:7.5px;font-weight:600;letter-spacing:.08em;color:var(--ash);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;text-transform:uppercase}
 .pbtn::before{content:"";position:absolute;top:5px;left:7px;width:5px;height:5px;border-radius:50%;background:rgba(var(--ember-rgb),.15)}
 .pbtn[aria-pressed="true"]::before{background:rgb(var(--amber-rgb));box-shadow:0 0 6px rgba(var(--ember-rgb),.95),0 0 14px rgba(var(--ember-rgb),.45)}
 .pbtn[aria-pressed="true"] .t{color:rgb(var(--bone-rgb))}
 .pbtn.user .n{color:rgb(var(--amber-rgb))}
 .pbtn:active{transform:translateY(1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 0 #050304,0 2px 6px rgba(0,0,0,.6)}
 .pbtn:disabled{opacity:.35;cursor:default}
-.vfd-bezel{position:relative;height:66px;width:100%;padding:5px;
+.pbtn.empty .t{opacity:.45;letter-spacing:.3em}
+/* the volume knob, left of the display like a car stereo: knurled chrome on a ring of detent lamps */
+.hu-row{display:flex;gap:8px;align-items:center;min-width:0}
+.vol{flex:0 0 auto;width:72px;height:72px;margin:-3px 0;cursor:ns-resize;touch-action:none;border-radius:50%}
+.vol canvas{display:block;width:100%;height:100%}
+.vol:focus-visible{outline:1px solid var(--amber);outline-offset:2px}
+.vfd-bezel{position:relative;flex:1 1 auto;min-width:0;height:66px;width:100%;padding:5px;
   clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);
   background:linear-gradient(135deg,#f1ebe1 0%,#5d5651 28%,#dbd4c9 50%,#3b3633 74%,#a59d94 100%)}
 .vfd-bezel::before,.vfd-bezel::after{content:"";position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;z-index:2;
   background:radial-gradient(circle at 35% 30%,#f6f1e8,#6b645e 60%,#1c1918);box-shadow:0 0 0 1px rgba(0,0,0,.5)}
 .vfd-bezel::before{left:-1px}.vfd-bezel::after{right:-1px}
+/* SEEK: a chrome rocker right of the display that tunes through the bank */
+.seek{flex:0 0 auto;display:grid;grid-template-rows:1fr auto 1fr;gap:3px;width:30px;height:66px}
+.seek button{padding:0;font:700 8px/1 var(--f-display);color:rgba(var(--bone-rgb),.7);cursor:pointer;touch-action:none;
+  background:linear-gradient(180deg,#2c2628 0%,#151113 47%,#0a0708 53%,#17120f 100%);border:1px solid #000;border-radius:3px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.11),inset 0 -1px 0 rgba(0,0,0,.6),0 2px 0 #050304,0 4px 10px rgba(0,0,0,.6);transition:transform .06s,box-shadow .06s,color .2s}
+.seek button:hover{color:rgb(var(--amber-rgb))}
+.seek button:active{transform:translateY(1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 0 #050304,0 2px 6px rgba(0,0,0,.6)}
+.seek button:focus-visible{outline:1px solid var(--amber);outline-offset:2px}
+.seek span{font:600 6.5px/1 var(--f-display);letter-spacing:.2em;padding-left:.2em;color:var(--ash);text-align:center}
 #vfd{display:block;width:100%;height:100%;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
 .mark{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
-h1{font-family:var(--f-display);font-weight:500;font-size:26px;letter-spacing:.5em;margin:0}
-.cat{font-size:10.5px;letter-spacing:.16em;color:var(--ash);text-transform:uppercase}
+h1{font-family:var(--f-display);font-weight:500;font-size:26px;letter-spacing:.42em;margin:0;margin-right:-.42em}
+.cat{font-size:10px;letter-spacing:.14em;color:var(--ash);text-transform:uppercase}
 .cat b{color:var(--ember);font-weight:500}
 .controls{display:flex;gap:8px;flex-wrap:wrap}
 @media (max-width:1500px){ .mark{flex-direction:column;align-items:flex-start;gap:3px} .cat{max-width:215px;font-size:9.5px;letter-spacing:.14em;line-height:1.5}
   .btn{padding:15px 10px 7px;letter-spacing:.16em} }
 /* chrome radio push-buttons with an LED pip */
-.btn{position:relative;font-family:var(--f-display);font-weight:700;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(var(--bone-rgb),.8);
+.btn{position:relative;font-family:var(--f-display);font-weight:700;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:rgba(var(--bone-rgb),.8);
   background:linear-gradient(180deg,#2c2628 0%,#151113 47%,#0a0708 53%,#17120f 100%);border:1px solid #000;border-radius:3px;padding:17px 13px 8px;cursor:pointer;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.11),inset 0 -1px 0 rgba(0,0,0,.6),0 2px 0 #050304,0 5px 12px rgba(0,0,0,.65);transition:transform .06s,box-shadow .06s,color .2s}
 .btn::before{content:"";position:absolute;top:7px;left:50%;width:16px;height:3px;margin-left:-8px;border-radius:2px;background:rgba(var(--ember-rgb),.16)}
@@ -73,14 +88,14 @@ h1{font-family:var(--f-display);font-weight:500;font-size:26px;letter-spacing:.5
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
 .readout{position:absolute;left:12px;right:12px;bottom:10px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;pointer-events:none;flex-wrap:wrap}
 .readout .now{max-width:48ch;color:var(--ash);font-size:11px}
-.readout .now b{font-family:var(--f-display);font-weight:600;font-size:10px;letter-spacing:.22em;color:var(--ember);margin-right:6px}
+.readout .now b{font-family:var(--f-display);font-weight:600;font-size:10px;letter-spacing:.18em;color:var(--ember);margin-right:6px}
 .readout .now i{font-family:var(--f-name);font-size:16px;color:var(--bone);margin-right:6px}
 .readout .now span{color:var(--amber)}
-.readout .hint{font-size:10px;letter-spacing:.12em;color:var(--ash);text-transform:uppercase;text-align:right}
+.readout .hint{font-family:var(--f-display);font-weight:600;font-size:10px;letter-spacing:.16em;color:var(--ash);text-transform:uppercase;text-align:right}
 .wake{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 50%,rgba(var(--void-rgb),.2),rgba(var(--void-rgb),.78))}
-.wake button{font-family:var(--f-display);font-weight:600;font-size:13px;letter-spacing:.6em;padding:22px 26px 22px 34px;color:var(--bone);background:radial-gradient(circle at 50% 35%,var(--wakebg),#0c0708 70%);border:1px solid rgba(var(--ember-rgb),.55);border-radius:999px;cursor:pointer;box-shadow:0 0 60px rgba(var(--ember-rgb),.28);text-transform:uppercase}
-.wake p{margin:14px 0 0;text-align:center;color:var(--ash);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase}
-.dial{display:grid;justify-items:center;gap:2px;padding:4px;cursor:ns-resize;touch-action:none}
+.wake button{font-family:var(--f-display);font-weight:600;font-size:13px;letter-spacing:.42em;padding:22px 26px 22px 31px;color:var(--bone);background:radial-gradient(circle at 50% 35%,var(--wakebg),#0c0708 70%);border:1px solid rgba(var(--ember-rgb),.55);border-radius:999px;cursor:pointer;box-shadow:0 0 60px rgba(var(--ember-rgb),.28);text-transform:uppercase}
+.wake p{margin:14px 0 0;text-align:center;color:var(--ash);font:600 10px/1.4 var(--f-display);letter-spacing:.18em;text-transform:uppercase}
+.dial{display:grid;justify-items:center;gap:1px;padding:4px;cursor:ns-resize;touch-action:none}
 .dial canvas{width:min(172px,19vh);height:min(172px,19vh);max-width:100%;transition:filter .3s}
 .center{display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0}
 .center .stage{flex:1 1 auto}
@@ -89,16 +104,26 @@ h1{font-family:var(--f-display);font-weight:500;font-size:26px;letter-spacing:.5
 .pillar .dial canvas{grid-row:1/4;width:min(96px,11vh);height:min(96px,11vh)}
 .pillar .dial .name{font-size:18px}
 .pillar .dial canvas{max-width:none;flex:none}
+/* beside a pillar knob there is room for one word a line: the value sits under the function, never wrapped mid-way */
+@media (min-width:1101px){ .pillar .dial .sep{display:none} .pillar .dial .val{display:block;margin-top:1px} }
 @media (max-width:1100px){ .pillar .dial{grid-template-columns:auto;justify-items:center;padding:2px} .pillar .dial canvas{grid-row:auto;width:min(78px,9.5vh);height:min(78px,9.5vh)} .pillar .dial .name{font-size:16px} }
 .dial.on canvas{filter:drop-shadow(0 0 16px rgba(var(--ember-rgb),.22))}
-.dial .num{font-family:var(--f-display);font-weight:600;font-size:10px;letter-spacing:.3em;color:var(--ember)}
-.dial .name{font-family:var(--f-name);font-style:italic;font-size:21px;line-height:1.05}
-.dial .fn{font-size:10px;letter-spacing:.18em;color:var(--ash);text-transform:uppercase}
+.dial .num{font-family:var(--f-display);font-weight:600;font-size:10px;letter-spacing:.24em;color:var(--ember)}
+.dial .name{font-family:var(--f-name);font-style:italic;font-size:21px;line-height:1;letter-spacing:-.005em}
+.dial .fn{font-size:10px;letter-spacing:.14em;color:var(--ash);text-transform:uppercase}
+/* V Severity's function is GOD's signature: a stitched patch cut from the dial pods' leather, the word debossed into it */
+.dial .fn .lt{position:relative;display:inline-block;margin:2px 7px 2px 0;padding:4px 9px 4px 12px;vertical-align:middle;
+  font:700 10px/1 var(--f-display);letter-spacing:.32em;color:rgba(var(--bone-rgb),.84);
+  background:linear-gradient(165deg,rgba(var(--sheen-rgb),.13),rgba(0,0,0,.4) 70%),var(--leather-img,none) rgb(var(--leather-rgb));
+  clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);
+  text-shadow:0 -1px 0 rgba(0,0,0,.95),0 1px 0 rgba(var(--sheen-rgb),.16)}
+.dial .fn .lt::after{content:"";position:absolute;inset:2px;border:1px dashed rgba(var(--stitch-rgb),.75);pointer-events:none}
 .dial .val{color:var(--amber)}
 .asleep{font-size:10px;letter-spacing:.1em;color:rgba(var(--ash-rgb),.75);text-align:center;line-height:1.7}
-.asleep b{font-family:var(--f-display);font-weight:600;letter-spacing:.24em;color:rgba(var(--bone-rgb),.4)}
-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--ash);font-size:10.5px}
-footer .tempo{font-family:var(--f-display);font-weight:600;letter-spacing:.24em;color:var(--bone)}
+.asleep b{font-family:var(--f-display);font-weight:600;letter-spacing:.18em;color:rgba(var(--bone-rgb),.4)}
+footer{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;color:var(--ash);font:600 10px/1.4 var(--f-display);letter-spacing:.2em;text-transform:uppercase}
+footer b{font-weight:700;color:var(--bone)}
+footer .tempo{color:var(--bone)}
 @media (max-width:900px){
   header{grid-template-columns:1fr} .headunit{max-width:none}
   body{overflow:auto} .app{height:auto;min-height:100%}
@@ -112,7 +137,15 @@ footer .tempo{font-family:var(--f-display);font-weight:600;letter-spacing:.24em;
   <header>
     <div class="mark"><h1>GOD</h1><div class="cat"><b>The Tree</b> · ANM-001 · As above, so below</div></div>
     <div class="headunit">
-      <div class="vfd-bezel"><canvas id="vfd" aria-label="Display: preset, node, spectrum and levels"></canvas></div>
+      <div class="hu-row">
+        <div class="vol" id="vol" tabindex="0" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="40" title="Volume: drag, scroll or use the - and = keys. Double-click for full."><canvas></canvas></div>
+        <div class="vfd-bezel" id="vfdBezel"><canvas id="vfd" aria-label="Display: sound, node, spectrum and levels"></canvas></div>
+        <div class="seek" role="group" aria-label="Seek through the bank of signature sounds">
+          <button id="seekUp" title="Seek back through the bank of signature sounds ([ key, or scroll over the display)" aria-label="Previous bank sound">&#9650;</button>
+          <span>SEEK</span>
+          <button id="seekDn" title="Seek on through the bank of signature sounds (] key, or scroll over the display)" aria-label="Next bank sound">&#9660;</button>
+        </div>
+      </div>
       <div class="presets" id="presets" role="group" aria-label="Presets: press to load, hold to store your sound, Option-hold to restore the original"></div>
     </div>
     <div class="controls">
@@ -134,7 +167,7 @@ footer .tempo{font-family:var(--f-display);font-weight:600;letter-spacing:.24em;
     </div>
     <section class="col" id="colR" aria-label="Right pillar"></section>
   </main>
-  <footer><span id="where">One engine, one interface: the same page runs in the browser and inside the plug-in.</span><span class="tempo" id="oct"></span></footer>
+  <footer><span id="where"><b>GOD ENGINE.</b> 2027 FUTURE RELEASE PREVIEW</span><span class="tempo" id="oct"></span></footer>
 </div>
 <script>
 (() => {
@@ -233,10 +266,10 @@ const NODES = [
   { num:'II',   name:'Wisdom',        fn:'Tone',    id:5, v:.45, info:'Brightness of the pad.', fmt:v => { const f = 350 * Math.pow(28, v); return f >= 1000 ? (f / 1000).toFixed(1) + ' kHz' : Math.round(f) + ' Hz'; } },
   { num:'III',  name:'Understanding', fn:'Body',    id:3, v:.625, info:'How long the 808 rings.',                          fmt:v => (.2 + v*v*4).toFixed(2) + ' s' },
   { num:'IV',   name:'Mercy',         fn:'Space',   id:4, v:.50, info:'A dark cathedral on the grit. The sub stays dry and solid.', fmt:v => (1.2 + v*v*6.8).toFixed(1) + ' s' },
-  { num:'V',    name:'Severity',      fn:'Leather', id:0, v:.6313, info:'Grit on the 808 mids. The sub underneath stays clean.', fmt:fmtPct },
+  { num:'V',    name:'Severity',      fn:'Leather', id:0, v:.6313, info:'Grit on the 808 mids. The sub underneath stays clean. All the way down is off: with Sub off too, no 808 at all.', fmt:v => v < .0125 ? 'off' : fmtPct(v) },
   { num:'VI',   name:'Beauty',        fn:'Pad',     id:6, v:.70, info:'The lush analog pad: level, width and detune.', fmt:fmtPct },
   { num:'VII',  name:'Victory',       fn:'Motion',  id:8, v:.20, info:'A dark ping-pong echo on a dotted eighth, following the host tempo. Every repeat darker.', fmt:fmtPct },
-  { num:'VIII', name:'Splendour',     fn:'Glide',   id:2, v:.40, info:'Slide time. A slide never restarts the note.',      fmt:v => Math.round((.02 + v*v*.38) * 1000) + ' ms' },
+  { num:'VIII', name:'Discipline',    fn:'Glide',   id:2, v:.40, info:'Slide time. A slide never restarts the note.',      fmt:v => Math.round((.02 + v*v*.38) * 1000) + ' ms' },
   { num:'IX',   name:'Foundation',    fn:'Sub',     id:1, v:.72, info:'Level of the clean mono sub. All the way down is off.',                    fmt:v => v < .0125 ? 'off' : (-24 + 24*v).toFixed(1) + ' dB' },
   { num:'X',    name:'Kingdom',       fn:'Glue',    id:9, v:.35, info:'Gentle compression on everything: the finish.', fmt:fmtPct },
 ];
@@ -255,6 +288,12 @@ const glow = new Float32Array(10);
 /* ---------- Heavy analog dials: leather pods, 80s gauge faces, knurled chrome knobs with detents ---------- */
 const DETENTS = 40;                       // 41 positions, 2.5% each
 let leather = makeLeather();
+function leatherVars() {   // the pods' leather and stitching, for the Leather patch under V Severity
+  const r = document.documentElement.style;
+  r.setProperty('--leather-rgb', P.leather); r.setProperty('--stitch-rgb', P.stitch); r.setProperty('--sheen-rgb', P.sheen);
+  try { r.setProperty('--leather-img', `url(${leather.toDataURL()})`); } catch (e) {}
+}
+leatherVars();
 function makeLeather() {                  // leather grain in the current skin
   const c = document.createElement('canvas'); c.width = c.height = 256; const k = c.getContext('2d');
   k.fillStyle = `rgb(${P.leather})`; k.fillRect(0, 0, 256, 256);
@@ -327,6 +366,87 @@ function drawKnob(i) {
   k.beginPath(); k.moveTo(cx + Math.cos(ang) * KR * .36, cy + Math.sin(ang) * KR * .36); k.lineTo(cx + Math.cos(ang) * KR * .78, cy + Math.sin(ang) * KR * .78); k.stroke();
 }
 
+/* ---------- Volume: the head unit's big knob. 40 detents of 1.5 dB from full (0 dB) down to off ----------
+   It only turns GOD down, after the output stage, so the sound itself never changes; GOD already plays at full level.
+   It belongs to the instrument, not to a sound: presets never store or move it. The browser remembers it; the plug-in
+   saves it with the Live session (and Live can automate it). */
+const VOL_ID = 14, volEl = $('#vol'), volCv = volEl.querySelector('canvas'), volCx = volCv.getContext('2d');
+let volume = 1, volShown = 1, volVel = 0, volFlash = 0, volUntil = 0, volDrag = false, volGrain = null;
+try { const sv = parseFloat(localStorage.getItem('god.volume')); if (sv >= 0 && sv <= 1) volume = volShown = sv; } catch (e) {}
+function volText(v = volume) { return v <= 0 ? 'off' : (v >= 1 ? '0' : (60 * (v - 1)).toFixed(1)) + ' dB'; }
+function setVolume(v, fromHost) {
+  v = clamp(Math.round(clamp(v) * DETENTS) / DETENTS);
+  if (Math.abs(v - volume) < 1e-6) return;
+  volume = v;
+  volEl.setAttribute('aria-valuenow', String(Math.round(v * DETENTS))); volEl.setAttribute('aria-valuetext', volText(v));
+  if (fromHost) return;
+  volFlash = 1; volUntil = performance.now() + 1600; detentFeedback(false);
+  Bridge.send({ t:'p', id:VOL_ID, v });
+  try { localStorage.setItem('god.volume', String(v)); } catch (e) {}
+}
+function stepVolume(dir) { setVolume(volume + dir / DETENTS); }
+function drawVol() {
+  const k = volCx, S = volCv.width, v = clamp(volShown, 0, 1); if (!S) return;
+  const cx = S / 2, cy = S / 2, a0 = Math.PI * .75, sw = Math.PI * 1.5, ang = a0 + sw * v;
+  const grain = volGrain || (volGrain = k.createPattern(leather, 'repeat'));
+  k.clearRect(0, 0, S, S);
+  // the lamp ring: one dot per detent, lit up to the level, the top two hot
+  for (let t = 0; t <= DETENTS; t++) {
+    const a = a0 + sw * t / DETENTS, lit = v > 0 && t / DETENTS <= v + 1e-6, r = S * .455, big = t % 10 === 0;
+    k.fillStyle = lit ? `rgba(${t >= DETENTS - 1 ? P.amber : P.ember},${.85 + volFlash * .15})` : `rgba(${P.bone},${big ? .3 : .13})`;
+    if (lit) { k.shadowColor = `rgba(${P.ember},.9)`; k.shadowBlur = S * .03; } else k.shadowBlur = 0;
+    k.beginPath(); k.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, S * (big ? .019 : .014), 0, Math.PI * 2); k.fill();
+  }
+  k.shadowBlur = 0;
+  // knurled chrome skirt, leather grip, stitch ring, chrome cap and engraved line: all turn together
+  const KR = S * .37, light = -Math.PI * .75;
+  k.save(); k.shadowColor = 'rgba(0,0,0,.85)'; k.shadowBlur = S * .06; k.shadowOffsetY = S * .03;
+  k.fillStyle = '#0a0808'; k.beginPath(); k.arc(cx, cy, KR, 0, Math.PI * 2); k.fill(); k.restore();
+  k.lineWidth = Math.max(1, S * .012);
+  for (let q = 0; q < 60; q++) {
+    const a = ang + q / 60 * Math.PI * 2, l = .5 + .5 * Math.cos(a - light), c = Math.round(28 + 200 * l * l);
+    k.strokeStyle = `rgb(${c},${c - 6},${c - 14})`;
+    k.beginPath(); k.moveTo(cx + Math.cos(a) * KR * .8, cy + Math.sin(a) * KR * .8); k.lineTo(cx + Math.cos(a) * KR * .99, cy + Math.sin(a) * KR * .99); k.stroke();
+  }
+  k.save(); k.beginPath(); k.arc(cx, cy, KR * .78, 0, Math.PI * 2); k.clip();
+  k.translate(cx, cy); k.rotate(ang); k.fillStyle = grain; k.fillRect(-KR, -KR, KR * 2, KR * 2); k.restore();
+  let g = k.createRadialGradient(cx - KR * .35, cy - KR * .45, KR * .05, cx, cy, KR * .8);
+  g.addColorStop(0, `rgba(${P.sheen},.18)`); g.addColorStop(.6, 'rgba(0,0,0,.1)'); g.addColorStop(1, 'rgba(0,0,0,.55)');
+  k.fillStyle = g; k.beginPath(); k.arc(cx, cy, KR * .78, 0, Math.PI * 2); k.fill();
+  k.save(); k.translate(cx, cy); k.rotate(ang); k.setLineDash([S * .025, S * .018]); k.strokeStyle = `rgba(${P.stitch},.62)`; k.lineWidth = Math.max(1, S * .01);
+  k.beginPath(); k.arc(0, 0, KR * .62, 0, Math.PI * 2); k.stroke(); k.restore(); k.setLineDash([]);
+  g = k.createRadialGradient(cx - KR * .1, cy - KR * .14, KR * .02, cx, cy, KR * .3);
+  g.addColorStop(0, '#f6f1e8'); g.addColorStop(.5, '#8f8881'); g.addColorStop(1, '#2a2624');
+  k.fillStyle = g; k.beginPath(); k.arc(cx, cy, KR * .3, 0, Math.PI * 2); k.fill();
+  k.save(); k.shadowColor = `rgba(${P.ember},.9)`; k.shadowBlur = S * (.02 + volFlash * .05);
+  k.strokeStyle = `rgba(${P.bone},.95)`; k.lineWidth = Math.max(1.5, S * .022); k.lineCap = 'round';
+  k.beginPath(); k.moveTo(cx + Math.cos(ang) * KR * .38, cy + Math.sin(ang) * KR * .38); k.lineTo(cx + Math.cos(ang) * KR * .76, cy + Math.sin(ang) * KR * .76); k.stroke(); k.restore();
+}
+function animateVol() {
+  if (Math.abs(volume - volShown) < 2e-4 && Math.abs(volVel) < 2e-4 && volFlash < .01) { if (volFlash) { volFlash = 0; drawVol(); } return; }
+  if (reduced) { volShown = volume; volVel = 0; } else { volVel = volVel * .5 + (volume - volShown) * .42; volShown += volVel; }
+  volFlash *= .86; drawVol();
+}
+function sizeVol() { const dpr = Math.min(devicePixelRatio || 1, 2), s = Math.round(volCv.clientWidth * dpr) || 144; volCv.width = volCv.height = s; volGrain = null; drawVol(); }
+{
+  let y0 = 0, v0 = 0, wheelAcc = 0;
+  volEl.addEventListener('pointerdown', e => { volDrag = true; y0 = e.clientY; v0 = volume; volEl.setPointerCapture(e.pointerId); Bridge.send({ t:'pb', id:VOL_ID }); e.preventDefault(); });
+  volEl.addEventListener('pointermove', e => { if (volDrag) setVolume(v0 + (y0 - e.clientY) / 320); });   // the same heavy feel as the dials
+  const end = () => { if (volDrag) Bridge.send({ t:'pe', id:VOL_ID }); volDrag = false; };
+  volEl.addEventListener('pointerup', end); volEl.addEventListener('pointercancel', end);
+  volEl.addEventListener('dblclick', () => { Bridge.send({ t:'pb', id:VOL_ID }); setVolume(1); Bridge.send({ t:'pe', id:VOL_ID }); });
+  volEl.addEventListener('wheel', e => {
+    e.preventDefault(); wheelAcc += e.deltaY;
+    while (Math.abs(wheelAcc) >= 14) { const dir = wheelAcc > 0 ? -1 : 1; wheelAcc += dir * 14; stepVolume(dir); }
+  }, { passive:false });
+  volEl.addEventListener('keydown', e => {
+    const s = e.shiftKey ? 4 : 1;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { setVolume(volume + s / DETENTS); e.preventDefault(); e.stopPropagation(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { setVolume(volume - s / DETENTS); e.preventDefault(); e.stopPropagation(); }
+  });
+  volEl.setAttribute('aria-valuenow', String(Math.round(volume * DETENTS))); volEl.setAttribute('aria-valuetext', volText());
+}
+
 /* Detent feedback: a mechanical click (interface sound only, never recorded) and a real trackpad tap in the plug-in. */
 let clicksOn = true;
 try { clicksOn = localStorage.getItem('god.clicks') !== '0'; } catch (e) {}
@@ -381,7 +501,8 @@ function makeDial(i, parent) {
   const n = NODES[i], el = document.createElement('div');
   el.className = 'dial'; el.tabIndex = 0; el.setAttribute('role', 'slider'); el.setAttribute('aria-label', `${n.num} ${n.name}, ${n.fn}`);
   el.setAttribute('aria-valuemin', '0'); el.setAttribute('aria-valuemax', '100');
-  el.innerHTML = `<canvas></canvas><span class="num">${n.num}</span><span class="name">${n.name}</span><span class="fn">${n.fn} · <span class="val"></span></span>`;
+  const fn = n.fn === 'Leather' ? '<span class="lt">Leather</span><span class="val"></span>' : `${n.fn}<span class="sep"> · </span><span class="val"></span>`;   // Leather: GOD's signature, as a patch
+  el.innerHTML = `<canvas></canvas><span class="num">${n.num}</span><span class="name">${n.name}</span><span class="fn">${fn}</span>`;
   parent.appendChild(el);
   const cv = el.querySelector('canvas');
   const d = dials[i] = { el, cv, cx:cv.getContext('2d'), val:el.querySelector('.val'), shown:n.v, vel:0, flash:0, step:Math.round(n.v * DETENTS) };
@@ -420,7 +541,7 @@ function asleepNote(parent, idx) {
   p.innerHTML = 'Asleep, not built yet<br>' + idx.map(i => `<b>${NODES[i].num}</b> ${NODES[i].name}`).join(' · ');
   parent.appendChild(p);
 }
-[2, 4, 7].forEach(i => makeDial(i, $('#colL')));      // left pillar: Understanding, Severity, Splendour
+[2, 4, 7].forEach(i => makeDial(i, $('#colL')));      // left pillar: Understanding, Severity, Discipline
 $('#colR').classList.add('four');
 [1, 3, 6].forEach(i => makeDial(i, $('#colR')));      // right pillar: Wisdom, Mercy, Victory
 [0, 5, 8, 9].forEach(i => makeDial(i, $('#colM')));   // middle pillar, under the Tree: Crown, Beauty, Foundation, Kingdom
@@ -454,9 +575,12 @@ addEventListener('keydown', async e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   // Claim every plain typed key, including auto-repeats while held: an unclaimed key makes macOS play its alert sound.
   if (e.key.length === 1) e.preventDefault();
+  if (e.key === '-' || e.key === '_') { stepVolume(-1); return; }   // volume, one detent at a time (auto-repeat welcome)
+  if (e.key === '=' || e.key === '+') { stepVolume(1); return; }
   if (e.repeat) return;
   const k = e.key.toLowerCase();
   if (k >= '1' && k <= '6') { if (!Bridge.ready) await wake(); loadPreset(+k - 1); return; }
+  if (k === '[' || k === ']') { seek(k === ']' ? 1 : -1); return; }   // tune through the bank
   if (k === 'z' || k === 'x') { held.forEach(n => noteOff(n)); held.clear(); octave = clamp(octave + (k === 'x' ? 1 : -1), 0, 8); octaveLabel(); return; }
   const i = TYPE_KEYS.indexOf(k); if (i < 0 || held.has(k)) return;
   if (!Bridge.ready) await wake();
@@ -483,6 +607,11 @@ function ctrl(a, b, s, amp) {
   const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
   const o1 = Math.sin(T * .9 + s) * amp + Math.sin(T * 2.3 + s * 1.7) * amp * .35, o2 = Math.sin(T * 1.1 + s * 2.1 + 1.3) * amp + Math.sin(T * 2.9 + s) * amp * .3;
   return [a[0] + dx * .33 + nx * o1, a[1] + dy * .33 + ny * o1, a[0] + dx * .66 + nx * o2, a[1] + dy * .66 + ny * o2];
+}
+function tracked(t, x, y, sp, align) {   // letter-spaced canvas text (canvas letterSpacing is not in every web view)
+  let w = -sp; for (const c of t) w += g.measureText(c).width + sp;
+  let p = align === 'right' ? x - w : x; g.textAlign = 'left';
+  for (const c of t) { g.fillText(c, p, y); p += g.measureText(c).width + sp; }
 }
 function bez(a, c, b, u) { const v = 1 - u; return [v*v*v*a[0] + 3*v*v*u*c[0] + 3*v*u*u*c[2] + u*u*u*b[0], v*v*v*a[1] + 3*v*v*u*c[1] + 3*v*u*u*c[3] + u*u*u*b[1]]; }
 function strand(a, b, s, amp) { const c = ctrl(a, b, s, amp); g.beginPath(); g.moveTo(a[0], a[1]); g.bezierCurveTo(c[0], c[1], c[2], c[3], b[0], b[1]); g.stroke(); }
@@ -561,22 +690,28 @@ function drawVFD(now) {
   });
   // B: preset and node
   const bx = sgX + sgW + w * .03;
-  const shown = now < vfdMsgUntil ? vfdMsg : presetName + (edited ? '*' : '');
+  const showVol = now < volUntil && !test;
+  const shown = showVol ? 'VOLUME' : now < vfdMsgUntil ? vfdMsg : presetName + (edited ? '*' : '');
   const preset = test ? 'GOD' : shown.slice(0, booting ? Math.ceil(shown.length * sweep) : shown.length);
   lx.textAlign = 'left'; lx.textBaseline = 'alphabetic';
-  lx.font = `700 ${Math.round(h * .34 * u)}px ${VFONT}`; lx.fillStyle = Lc(1); lx.fillText(preset, bx, h * .47);
+  let fs = Math.round(h * .34 * u); lx.font = `700 ${fs}px ${VFONT}`;
+  const maxW = w * .27 - bx, full = lx.measureText(shown).width;   // a long name shrinks rather than crowd the readout
+  if (full > maxW) { fs = Math.max(Math.round(h * .22 * u), Math.floor(fs * maxW / full)); lx.font = `700 ${fs}px ${VFONT}`; }
+  lx.fillStyle = Lc(1); lx.fillText(preset, bx, h * .47);
   const pw = lx.measureText(shown).width;
   lx.font = `600 ${Math.round(h * .19 * u)}px ${VFONT}`; lx.fillStyle = Lc(.82);
-  const nodeLine = `${n.num} ${n.name.toUpperCase()}`; lx.fillText(nodeLine, bx, h * .84);
+  // the second line: the bank's programme type and position just after tuning (or while pointing at the display), else the node
+  const tag = bankOn && !showVol && !test && hover < 0 && (vfdHover || now < tagUntil);
+  const nodeLine = showVol ? volText().toUpperCase() : tag ? bankTag() : `${n.num} ${n.name.toUpperCase()}`; lx.fillText(nodeLine, bx, h * .84);
   const blockEnd = bx + Math.max(pw, lx.measureText(nodeLine).width);
   // right-hand zone width: whatever the lamps need, at least 19%
-  const LAMPS = ['808', voiceState ? VOICES[voiceState] : 'PAD', 'SPACE', 'ST'];
+  const LAMPS = ['808', VLAMP[voiceState], 'SPACE', 'ST'];
   lx.font = `700 ${Math.round(h * .13 * u)}px ${VFONT}`;
   const lampW = LAMPS.reduce((t, nm) => t + lx.measureText(nm).width + h * .16 * u, 0) + h * .08 * u * 3;
   const rightW = Math.max(w * .19, lampW), rx = w * .975 - rightW;
   const sw = w * .235, sx = rx - w * .025 - sw;
   // C: 7-segment readout of the dial under your hand
-  const fv = n.fmt(n.v) || '', m = fv.match(/^(-?[\d.]+)\s*(.*)$/) || ['', fv.toUpperCase(), ''];   // e.g. 'off' shows as OFF
+  const fv = showVol ? Math.round(volume * DETENTS) + ' vol' : n.fmt(n.v) || '', m = fv.match(/^(-?[\d.]+)\s*(.*)$/) || ['', fv.toUpperCase(), ''];   // e.g. 'off' shows as OFF
   const unit = test ? '' : m[2].toUpperCase();
   lx.font = `700 ${Math.round(h * .17 * u)}px ${VFONT}`; const uw = lx.measureText('KHZ').width;
   const c0 = Math.max(w * .3, blockEnd + w * .028), avail = sx - w * .02 - c0 - uw;
@@ -614,7 +749,7 @@ function drawVFD(now) {
   });
   if (lv.sub > lastSubLv + .08) lamp808 = 1;
   lastSubLv = lv.sub * .9 + lastSubLv * .1; lamp808 *= .88;
-  const lamps = [[srcState ? 'REC' : '808', Math.max(lamp808, lv.sub > .2 ? .5 : 0)], [voiceState ? VOICES[voiceState] : 'PAD', lv.mid > .22 ? .9 : 0],
+  const lamps = [[srcState ? 'REC' : '808', Math.max(lamp808, lv.sub > .2 ? .5 : 0)], [VLAMP[voiceState], lv.mid > .22 ? .9 : 0],
                  ['SPACE', NODES[3].v > .02 ? .5 + NODES[3].v * .5 : 0], ['ST', NODES[3].v > .02 || NODES[5].v > .05 ? .9 : 0]];
   lx.font = `700 ${Math.round(h * .13 * u)}px ${VFONT}`; vx.font = lx.font;
   let lxp = rx; const ly = h * .7, lh = h * .2 * Math.max(u, .85);
@@ -650,7 +785,7 @@ function drawVFD(now) {
 let lastPeak = 0;
 function frame(now) {
   T = now / 1000;
-  animateDials();
+  animateDials(); animateVol();
   drawVFD(now);
   const L = Bridge.kind === 'web' ? Bridge.levels() : null;
   if (L) { lv.sub += (L.sub - lv.sub) * .3; lv.mid += (L.mid - lv.mid) * .3; lv.peak = L.peak; if (L.bands) lv.bands = L.bands; }
@@ -663,8 +798,11 @@ function frame(now) {
   for (let k = 0; k < 22; k++) { const a = rot + k / 22 * Math.PI * 2; g.beginPath(); g.moveTo(tif[0] + Math.cos(a) * wr, tif[1] + Math.sin(a) * wr); g.lineTo(tif[0] + Math.cos(a) * (wr + 7), tif[1] + Math.sin(a) * (wr + 7)); g.stroke(); }
   g.strokeStyle = `rgba(${P.bone},.24)`; g.beginPath(); g.moveTo(0, hy + .5); g.lineTo(W, hy + .5); g.stroke();
   g.strokeStyle = `rgba(${P.bone},.12)`; for (let x = 12; x < W; x += 24) { g.beginPath(); g.moveTo(x, hy - 3); g.lineTo(x, hy + 3); g.stroke(); }
-  g.font = '600 9px "Avenir Next Condensed","Avenir Next",Arial,sans-serif'; g.fillStyle = `rgba(${P.bone},.42)`;
-  g.textAlign = 'left'; g.fillText('AS ABOVE', 12, hy - 8); g.textAlign = 'right'; g.fillText('SO BELOW', W - 12, hy + 16);
+  // AS ABOVE, light, in the glow over the line; SO BELOW, darker, down in the shadow
+  g.font = '600 13px "Avenir Next Condensed","Avenir Next",Arial,sans-serif';
+  g.save(); g.shadowColor = `rgba(${P.amber},.5)`; g.shadowBlur = 10; g.fillStyle = `rgba(${mix(P.bone, P.sheen, .5)},.92)`;
+  tracked('AS ABOVE', 14, hy - 10, 3.4, 'left'); g.restore();
+  g.fillStyle = `rgba(${mix(P.blood2, P.ember, .3)},.9)`; tracked('SO BELOW', W - 14, hy + 22, 3.4, 'right');
 
   const amp = (5 + lv.mid * 22) * (reduced ? .25 : 1), ampD = (8 + lv.sub * 34) * (reduced ? .25 : 1);
   g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
@@ -776,7 +914,8 @@ if (juce) juce.addEventListener('godState', s => {
   if (typeof s.ui === 'string' && s.ui !== lastUi) { lastUi = s.ui; if (s.ui) applyUi(s.ui, true); }
   if (s.kits && !Bridge.kitNames) { Bridge.kitNames = s.kits; if (Bridge.onKit) Bridge.onKit(s.kits.length); }
   if (s.p && Bridge.kitNames) syncSource(s.p[SRC_ID], s.p[KIT_ID]);   // follow the host (automation, saved sessions)
-  if (s.p) { syncVoice(s.p[VOICE_ID]); if (s.p[LEAD_ID] !== undefined) leadLevel = s.p[LEAD_ID]; }
+  if (s.p) { syncVoice(s.p[VOICE_ID]); if (s.p[LEAD_ID] !== undefined) leadLevel = s.p[LEAD_ID]; syncJust(s.p[JUST_ID]); }
+  if (s.p && s.p[VOL_ID] !== undefined && !volDrag) setVolume(s.p[VOL_ID], true);   // automation and saved sessions
   lv.sub += ((s.sub || 0) - lv.sub) * .4; lv.mid += ((s.mid || 0) - lv.mid) * .4; lv.peak = s.peak || 0; if (s.bands) lv.bands = s.bands;
 });
 
@@ -786,7 +925,9 @@ async function wake() {
   await Bridge.start();
   if (!reduced) vfdBoot = performance.now();   // the head unit's power-on self test
   LIVE.forEach(i => Bridge.send({ t:'p', id:NODES[i].id, v:NODES[i].v }));
-  Bridge.send({ t:'p', id:VOICE_ID, v:voiceState / 3 }); Bridge.send({ t:'p', id:LEAD_ID, v:leadLevel });   // Keys, chosen before waking
+  Bridge.send({ t:'p', id:VOICE_ID, v:voiceState / VMAX }); Bridge.send({ t:'p', id:LEAD_ID, v:leadLevel });   // Keys, chosen before waking
+  Bridge.send({ t:'p', id:JUST_ID, v:justOn ? 1 : 0 });
+  Bridge.send({ t:'p', id:VOL_ID, v:volume });
   $('#wake').hidden = true; $('#demo').hidden = false;
   for (let i = 0; i < 10; i++) glow[i] = NODES[i].live ? 1 : .4;
   burst(9, 14);
@@ -799,8 +940,9 @@ $('#silence').addEventListener('click', () => {
 });
 
 function setSkin(name) {
-  skinName = name; P = SKINS[name]; applySkinVars(); leather = makeLeather();
+  skinName = name; P = SKINS[name]; applySkinVars(); leather = makeLeather(); leatherVars();
   LIVE.forEach(i => { dials[i].grain = null; drawKnob(i); });
+  volGrain = null; drawVol();
   $('#skin').textContent = 'Skin: ' + name;
   try { localStorage.setItem('god.skin', name); } catch (e) {}
 }
@@ -835,12 +977,22 @@ function syncSource(src, kit) {
 }
 Bridge.onKit = count => { if (count > 0 && Bridge.kitNames) { $('#src').disabled = false; markButtons(); } };
 
-/* ---------- Keys: what plays from C4 up. Pad (every note plays the pad over the 808), or a melody voice ---------- */
-const VOICE_ID = 12, LEAD_ID = 13, VOICES = ['PAD', 'BELL', 'LINE', 'GLASS'];
-let voiceState = 1, leadLevel = .7;   // the opening sound, FAVORITE, plays Bell from C4 up
+/* ---------- Keys: what plays from C4 up. Pad (every note plays the pad over the 808), or one of nine melody voices ----------
+   Indexed like the engine (core/include/god/Lead.h): the parameter is mode / 9. The button steps through them in CYCLE
+   order, bells first; Option-click steps back. */
+const VOICE_ID = 12, LEAD_ID = 13, VMAX = 9;
+const VOICES = ['PAD', 'DRIFT', 'TOLL', 'BELL', 'CHOIR', 'BRASS', 'LINE', 'ORGAN', 'MUSIC BOX', 'GLASS'];
+const VLAMP = ['PAD', 'DRIFT', 'TOLL', 'BELL', 'CHOIR', 'BRASS', 'LINE', 'ORGAN', 'BOX', 'GLASS'];   // the display's lamp
+const VOICE_INFO = ['Every note plays the pad, with the 808 underneath.',
+  'The drift-phonk cowbell blown out: clipped, crushed, nearly mono.', 'A low funeral bell that beats as it tolls.',
+  'The phonk cowbell: two sour square tones, a click, a ring.', 'A breathing ghost choir. Wisdom opens the vowel.',
+  'A dark war horn. It blooms the harder you play.', 'A big dark lead, wide through the ensemble.',
+  'A church organ, eight ranks and a breath of air.', 'A cursed music box: steel tines that ring on.', 'A crystal pluck.'];
+const CYCLE = [0, 3, 1, 5, 6, 9, 8, 2, 4, 7];   // Pad, Bell, Drift, Brass, Line, Glass, Music Box, Toll, Choir, Organ
+let voiceState = 3, leadLevel = .7;   // the opening sound, FAVORITE, plays Bell from C4 up
 function setVoice(state, quiet) {
-  voiceState = ((state % VOICES.length) + VOICES.length) % VOICES.length;
-  Bridge.send({ t:'p', id:VOICE_ID, v: voiceState / 3 });
+  voiceState = clamp(Math.round(state), 0, VMAX);
+  Bridge.send({ t:'p', id:VOICE_ID, v: voiceState / VMAX });
   showVoice();
   // musical typing follows: a melody voice lives from C4 up, the pad and 808 down low
   if (voiceState && octave < 5) { held.forEach(n => noteOff(n)); held.clear(); octave = 5; octaveLabel(); }
@@ -848,31 +1000,85 @@ function setVoice(state, quiet) {
   if (quiet) return;
   markEdited();
   const name = VOICES[voiceState][0] + VOICES[voiceState].slice(1).toLowerCase();
-  $('#now').innerHTML = `<b>Keys</b><i>${name}</i>` + (voiceState ? 'Notes from C4 up play the melody voice; below C4, the pad and the 808.' : 'Every note plays the pad, with the 808 underneath.');
+  $('#now').innerHTML = `<b>Keys</b><i>${name}</i>${VOICE_INFO[voiceState]}` + (voiceState ? ' From C4 up; below, the pad and the 808.' : '');
   glow[6] = 1; burst(6, 6);
 }
+function stepVoice(dir) { const i = CYCLE.indexOf(voiceState); setVoice(CYCLE[(Math.max(0, i) + dir + CYCLE.length) % CYCLE.length]); }
 function showVoice() { $('#keys .t').textContent = VOICES[voiceState]; $('#keys').setAttribute('aria-pressed', voiceState ? 'true' : 'false'); }
 setTimeout(showVoice, 0);   // the button exists once the preset row is built
-function syncVoice(v) { if (v === undefined) return; const st = Math.max(0, Math.min(3, Math.round(v * 3))); if (st !== voiceState) { voiceState = st; showVoice(); } }
+function syncVoice(v) { if (v === undefined) return; const st = clamp(Math.round(v * VMAX), 0, VMAX); if (st !== voiceState) { voiceState = st; showVoice(); } }
+
+/* ---------- Tune: equal temperament, or Just. Just tunes every chord to whole-number ratios from its lowest key (which
+   stays in equal temperament, with the 808), so the chord stops beating and rings as one sound; the pad locks into one
+   raw saw per note with a fast gate (core/include/god/Just.h, docs/knowledge/sound-recipes/just-intonation-raw.md) ---------- */
+const JUST_ID = 15;
+let justOn = false;
+function setJust(on, quiet) {
+  justOn = !!on;
+  Bridge.send({ t:'p', id:JUST_ID, v: justOn ? 1 : 0 });
+  showJust();
+  if (quiet) return;
+  markEdited();
+  $('#now').innerHTML = justOn
+    ? '<b>Tune</b><i>Just</i>Every chord tuned pure from its lowest key, so it rings as one sound. The pad strips to one raw saw per note.'
+    : "<b>Tune</b><i>Equal</i>Equal temperament, and GOD's analog pad.";
+  glow[6] = 1; burst(6, 6);
+}
+function showJust() { $('#just .t').textContent = justOn ? 'JUST' : 'EQUAL'; $('#just').setAttribute('aria-pressed', justOn ? 'true' : 'false'); }
+setTimeout(showJust, 0);   // the button exists once the preset row is built
+function syncJust(v) { if (v === undefined) return; const on = v > .5; if (on !== justOn) { justOn = on; showJust(); } }
 
 /* ---------- Radio presets: six chrome buttons under the display ----------
    Press: load the sound. Hold: store your current sound on that button (like storing a station). Option-hold: give the
    button its original sound back. Keys 1-6 recall too. Stored sounds live in the browser, and in the plug-in they are
-   saved with the Live session. The six originals come from the genre recipes in docs/knowledge/sound-recipes/. */
+   saved with the Live session. Each factory sound is its own instrument, never a variation of its neighbour
+   (2026-12-02, the team: "very solid sounds, each different from the next"). Empty buttons are memories to store into. */
 const PKEYS = { leather:0, sub:1, glide:2, body:3, space:4, tone:5, pad:6, medium:7, motion:8, glue:9, source:10, kit:11, voice:12, lead:13 };
 const FACTORY = [
-  // FAVORITE: the team's own pick, saved from a session (presets/2026-12-01-favorite.json); also GOD's opening sound
+  // 1 FAVORITE: the whole record. Chords, the 808 under them, the bell melody on top. The team's own pick, saved from
+  //   a session (presets/2026-12-01-favorite.json); also GOD's opening sound
   { name:'FAVORITE',      v:{ leather:.6313, sub:.72, glide:.40, body:.625, space:.50, tone:.45, pad:.70, medium:.30, motion:.20, glue:.35, source:0, kit:0, voice:1/3, lead:.7 } },
-  { name:'BLACK LEATHER', v:{ leather:.68, sub:.82, glide:.45, body:.88, space:.25, tone:.38, pad:.35, medium:.25, motion:.10, glue:.45, source:0, kit:0, voice:0, lead:.7 } },
-  { name:'WITCH HOUSE',   v:{ leather:.40, sub:.70, glide:.60, body:.85, space:.78, tone:.28, pad:.85, medium:.70, motion:.45, glue:.40, source:0, kit:0, voice:0, lead:.7 } },
+  // 2 BLACK LEATHER: the 808 alone, as its own instrument. No pad, no melody: every key plays it. High Leather brings in
+  //   the full recipe (body band, squeezed grit that keeps sounding as the sub rings out, a faint rattle); long, dry, sliding
+  { name:'BLACK LEATHER', v:{ leather:.88, sub:.80, glide:.50, body:.90, space:.12, tone:.40, pad:0, medium:.20, motion:0, glue:.55, source:0, kit:0, voice:0, lead:.7 } },
+  { name:'EMPTY', empty:true },
   { name:'NIGHT DRIVE',   v:{ leather:.45, sub:.62, glide:.30, body:.55, space:.55, tone:.62, pad:.80, medium:.25, motion:.45, glue:.40, source:0, kit:0, voice:0, lead:.7 } },
-  { name:'HALFTIME',      v:{ leather:.60, sub:.78, glide:.25, body:.45, space:.30, tone:.45, pad:.45, medium:.15, motion:.15, glue:.50, source:0, kit:0, voice:0, lead:.7 } },
-  { name:'RECORDED',      v:{ leather:.50, sub:.72, glide:.40, body:.80, space:.40, tone:.42, pad:.55, medium:.30, motion:.20, glue:.40, source:1, kit:.25, voice:0, lead:.7 }, needsKit:true },
+  { name:'EMPTY', empty:true },
+  { name:'EMPTY', empty:true },
+];
+/* The bank: GOD's signature sounds, tuned like a car radio. SEEK (the rocker right of the display), the mouse wheel over
+   the display, or the [ and ] keys step through them; the display shows each one's genre like a radio's programme type.
+   Every one is layered like FAVORITE (the 808 and the pad below C4, a melody voice above) and each is its own
+   instrument, never a variation of its neighbour. Recipes and sources: docs/knowledge/sound-recipes/signature-keys.md */
+const kv = m => m / VMAX;   // the Keys value for melody voice m
+const BANK = [
+  { pty:'PHONK',     ...FACTORY[0] },
+  // the cowbell blown out, the way drift phonk and Brazilian phonk run it: hard, dry, nearly mono, no pad
+  { pty:'DRIFT',     name:'BLOWN BELL',   v:{ leather:.85, sub:.75, glide:.55, body:.75, space:.18, tone:.55, pad:0,   medium:.12, motion:.12, glue:.70, source:0, kit:0, voice:kv(1), lead:.85 } },
+  // the Memphis tape: the cowbell through a worn cassette, darker and wobbling, a little pad underneath
+  { pty:'MEMPHIS',   name:'CASSETTE',     v:{ leather:.55, sub:.70, glide:.25, body:.45, space:.30, tone:.32, pad:.55, medium:.80, motion:.30, glue:.55, source:0, kit:0, voice:kv(3), lead:.80 } },
+  // military phonk: a war horn over a heavy 808
+  { pty:'MILITARY',  name:'WAR HORN',     v:{ leather:.75, sub:.78, glide:.35, body:.70, space:.42, tone:.50, pad:.25, medium:.15, motion:.18, glue:.60, source:0, kit:0, voice:kv(5), lead:.75 } },
+  { pty:'808',       ...FACTORY[1] },
+  // witch house: a funeral bell in a big dark room, the pad and the tape under it
+  { pty:'WITCH',     name:'BURIAL BELL',  v:{ leather:.45, sub:.66, glide:.30, body:.80, space:.80, tone:.30, pad:.50, medium:.40, motion:.35, glue:.40, source:0, kit:0, voice:kv(2), lead:.70 } },
+  { pty:'WITCH',     name:'GHOST CHOIR',  v:{ leather:.35, sub:.60, glide:.30, body:.70, space:.85, tone:.35, pad:.45, medium:.50, motion:.25, glue:.35, source:0, kit:0, voice:kv(4), lead:.75 } },
+  { pty:'WITCH',     name:'BLACK MASS',   v:{ leather:.70, sub:.72, glide:.45, body:.85, space:.90, tone:.40, pad:.30, medium:.30, motion:.15, glue:.45, source:0, kit:0, voice:kv(7), lead:.70 } },
+  { pty:'WITCH',     name:'LULLABY',      v:{ leather:.40, sub:.62, glide:.25, body:.55, space:.65, tone:.55, pad:.45, medium:.85, motion:.50, glue:.35, source:0, kit:0, voice:kv(8), lead:.70 } },
+  { pty:'DARKWAVE',  ...FACTORY[3] },
+  { pty:'DARKWAVE',  name:'COLD LINE',    v:{ leather:.50, sub:.66, glide:.35, body:.60, space:.50, tone:.50, pad:.55, medium:.20, motion:.45, glue:.45, source:0, kit:0, voice:kv(6), lead:.70 } },
+  { pty:'NIGHTWAVE', name:'CRYSTAL',      v:{ leather:.35, sub:.62, glide:.30, body:.55, space:.62, tone:.72, pad:.60, medium:.15, motion:.55, glue:.40, source:0, kit:0, voice:kv(9), lead:.62 } },
+  // rage: the lead pushed bright and loud over a long, sliding 808
+  { pty:'RAGE',      name:'VAMP',         v:{ leather:.80, sub:.72, glide:.60, body:.80, space:.30, tone:.78, pad:.20, medium:.10, motion:.30, glue:.70, source:0, kit:0, voice:kv(6), lead:.78 } },
+  // the film-score bed: a full dark pad shut down to 460 Hz over a long clean 808, a horn above, a 7 s cathedral.
+  //   Made from a parameter sheet the team asked to keep for later (presets/2026-12-02-leviathan.json); automate
+  //   Wisdom (Tone) upward over 8-14 s for the slow swell
+  { pty:'SCORE',     name:'LEVIATHAN',    v:{ leather:.20, sub:.85, glide:.30, body:1,   space:.95, tone:.08, pad:1,   medium:.30, motion:.10, glue:.70, source:0, kit:0, voice:kv(5), lead:.75 } },
 ];
 let slots = FACTORY.map(() => null);   // sounds stored on the buttons (null: the original)
 let current = 0, presetName = FACTORY[0].name, edited = false, lastUi = null;
+let bankIdx = 0, bankOn = true, tagUntil = 0, vfdHover = false;   // where the bank is tuned; is the sound a bank sound?
 let vfdMsg = '', vfdMsgUntil = 0;
-const hasKit = () => !!(Bridge.kitNames && Bridge.kitNames.length);
 const sound = k => slots[k] || FACTORY[k];
 function flashVFD(text) { vfdMsg = text; vfdMsgUntil = performance.now() + 1400; }
 function markEdited() { if (!edited) { edited = true; saveUi(); } }
@@ -880,34 +1086,53 @@ function snapshot() {
   const v = {}, names = Bridge.kitNames || [];
   for (const [key, id] of Object.entries(PKEYS)) { const i = byParam[id]; if (i !== undefined) v[key] = NODES[i].v; }
   v.source = srcState ? 1 : 0; v.kit = srcState && names.length ? (srcState - .5) / names.length : 0;
-  v.voice = voiceState / 3; v.lead = leadLevel;
+  v.voice = voiceState / VMAX; v.lead = leadLevel; v.just = justOn ? 1 : 0;
   return v;
 }
-function loadPreset(k) {
-  const p = sound(k);
-  if (FACTORY[k].needsKit && !slots[k] && !hasKit()) { flashVFD('NEEDS THE KIT'); return; }
+function applySound(p) {   // every dial, the 808 source, Keys and Tune, from a stored sound (sounds stored before Tune are equal)
   PRE.loading = true;
   for (const [key, id] of Object.entries(PKEYS)) { const i = byParam[id]; if (i !== undefined && p.v[key] !== undefined) setNode(i, p.v[key], false, true); }
   const names = Bridge.kitNames || [];
   setSource((p.v.source || 0) > .5 && names.length ? Math.min(names.length - 1, Math.floor((p.v.kit || 0) * names.length)) + 1 : 0, true);
-  setVoice(Math.round((p.v.voice || 0) * 3), true);
+  setVoice(Math.round((p.v.voice || 0) * VMAX), true);
   leadLevel = p.v.lead === undefined ? .7 : p.v.lead; Bridge.send({ t:'p', id:LEAD_ID, v:leadLevel });
+  setJust((p.v.just || 0) > .5, true);
   PRE.loading = false;
-  current = k; presetName = p.name; edited = false;
+  edited = false;
   if (!reduced) vfdBoot = performance.now() - 450;   // the name types in, like the head unit tuning
+}
+function loadPreset(k) {
+  const p = sound(k);
+  if (FACTORY[k].empty && !slots[k]) { flashVFD('HOLD TO STORE'); detentFeedback(false); return; }
+  applySound(p);
+  current = k; presetName = p.name;
+  const b = slots[k] ? -1 : BANK.findIndex(s => s.name === p.name);   // a factory button's sound is in the bank too:
+  bankOn = b >= 0; if (bankOn) { bankIdx = b; tagUntil = performance.now() + 3500; }   // seek carries on from there
   saveUi(); markButtons(); readout(); glow[5] = 1; burst(5, 8); detentFeedback(true);
 }
+async function tune(i) {   // load bank sound i (wrapping round)
+  if (!Bridge.ready) await wake();
+  bankIdx = ((i % BANK.length) + BANK.length) % BANK.length;
+  const s = BANK[bankIdx];
+  applySound(s);
+  current = FACTORY.findIndex((f, k) => !slots[k] && !f.empty && f.name === s.name);   // FAVORITE lights button 1, and so on
+  presetName = s.name; bankOn = true; tagUntil = performance.now() + 3500;
+  saveUi(); markButtons(); readout(); glow[5] = 1; burst(5, 8); detentFeedback(true);
+}
+const seek = dir => tune(bankIdx + dir);
+function bankTag() { return `${BANK[bankIdx].pty} · ${String(bankIdx + 1).padStart(2, '0')}/${BANK.length}`; }
 function storePreset(k) {
-  slots[k] = { name: 'MEMORY ' + (k + 1), v: snapshot() };
-  current = k; presetName = slots[k].name; edited = false;
+  slots[k] = { name: bankOn && !edited ? presetName : 'MEMORY ' + (k + 1), v: snapshot() };   // an untouched bank sound keeps its name
+  current = k; presetName = slots[k].name; edited = false; bankOn = false;
   saveUi(); markButtons(); flashVFD('STORED ' + (k + 1)); detentFeedback(true);
 }
 function restorePreset(k) {
+  if (!slots[k] && FACTORY[k].empty) return;
   slots[k] = null;
-  if (k === current) { presetName = FACTORY[k].name; edited = true; }   // the dials now differ from what the button holds
-  saveUi(); markButtons(); flashVFD(FACTORY[k].name + ' BACK'); detentFeedback(true);
+  if (k === current) { if (!FACTORY[k].empty) presetName = FACTORY[k].name; edited = true; }   // the dials now differ from what the button holds
+  saveUi(); markButtons(); flashVFD(FACTORY[k].empty ? 'CLEARED ' + (k + 1) : FACTORY[k].name + ' BACK'); detentFeedback(true);
 }
-function uiJson() { return JSON.stringify({ v:1, slots, current, name:presetName, edited }); }
+function uiJson() { return JSON.stringify({ v:1, slots, current, name:presetName, edited, bank:bankIdx, bankOn }); }
 function saveUi() {
   const j = uiJson();
   try { localStorage.setItem('god.presets', JSON.stringify({ slots })); } catch (e) {}
@@ -918,7 +1143,11 @@ function applyUi(j, withCurrent) {
   try {
     const o = JSON.parse(j);
     if (Array.isArray(o.slots) && o.slots.length === FACTORY.length) slots = o.slots;
-    if (withCurrent) { if (typeof o.current === 'number') current = o.current; if (o.name) presetName = o.name; edited = !!o.edited; }
+    if (withCurrent) {
+      if (typeof o.current === 'number') current = o.current; if (o.name) presetName = o.name; edited = !!o.edited;
+      if (typeof o.bank === 'number' && o.bank >= 0 && o.bank < BANK.length) bankIdx = o.bank;
+      bankOn = o.bankOn === undefined ? BANK.some(s => s.name === presetName) : !!o.bankOn;   // sessions saved before the bank
+    }
   } catch (e) {}
   markButtons();
 }
@@ -938,22 +1167,37 @@ FACTORY.forEach((f, k) => {
   b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); loadPreset(k); } });
   presetBar.appendChild(b);
 });
-// mode buttons, after a gap: Da'at (the 808's source) and Keys (what plays above C4)
+// mode buttons, after a gap: Da'at (the 808's source), Keys (what plays above C4) and Tune (equal or just)
 presetBar.appendChild(document.createElement('span'));
 presetBar.insertAdjacentHTML('beforeend',
   '<button class="pbtn mode" id="src" disabled title="Da&#39;at: which 808 plays. GOD&#39;s synthesized black leather, or one recorded from your songs (needs the kit)"><span class="n">808</span><span class="t">SYNTH</span></button>' +
-  '<button class="pbtn mode" id="keys" title="Keys: what plays from C4 up. Pad, or a melody voice: Bell (phonk cowbell), Line (darkwave), Glass (pluck)"><span class="n">KEYS</span><span class="t">PAD</span></button>');
+  '<button class="pbtn mode" id="keys" title="Keys: what plays from C4 up. Pad, or a melody voice: Bell, Drift, Brass, Line, Glass, Music Box, Toll, Choir, Organ. Click for the next, Option-click for the last"><span class="n">KEYS</span><span class="t">PAD</span></button>' +
+  '<button class="pbtn mode" id="just" aria-pressed="false" title="Tune: equal temperament, or Just: every chord tuned to pure whole-number ratios from its lowest key, so it rings as one sound instead of beating. The pad strips to one raw saw per note"><span class="n">TUNE</span><span class="t">EQUAL</span></button>');
 $('#src').addEventListener('click', () => setSource(srcState + 1));
-$('#keys').addEventListener('click', () => setVoice(voiceState + 1));
+$('#keys').addEventListener('click', e => stepVoice(e.altKey ? -1 : 1));
+$('#just').addEventListener('click', () => setJust(!justOn));
+$('#seekUp').addEventListener('click', () => seek(-1));
+$('#seekDn').addEventListener('click', () => seek(1));
+{ // the mouse wheel over the display tunes too: one sound per notch, never a blur of them
+  let acc = 0, last = 0, idle = 0;
+  $('#vfdBezel').addEventListener('wheel', e => {
+    e.preventDefault(); const t = performance.now();
+    if (t - idle > 300) acc = 0; idle = t; acc += e.deltaY;
+    if (Math.abs(acc) >= 30 && t - last > 170) { seek(acc > 0 ? 1 : -1); acc = 0; last = t; }
+  }, { passive:false });
+  ['#vfdBezel', '.seek'].forEach(q => { $(q).addEventListener('pointerenter', () => { vfdHover = true; }); $(q).addEventListener('pointerleave', () => { vfdHover = false; }); });
+}
 function markButtons() {
   [...presetBar.querySelectorAll('.preset')].forEach((b, k) => {
-    const p = sound(k), off = !!(FACTORY[k].needsKit && !slots[k] && !hasKit());
-    b.querySelector('.t').textContent = p.name;
-    b.setAttribute('aria-pressed', k === current ? 'true' : 'false');
+    const p = sound(k), empty = !!(FACTORY[k].empty && !slots[k]);
+    b.querySelector('.t').textContent = empty ? '· · ·' : p.name;
+    b.setAttribute('aria-pressed', k === current && !empty ? 'true' : 'false');
     b.classList.toggle('user', !!slots[k]);
-    b.disabled = off;
-    b.title = off ? 'Needs the recorded 808 kit (not on the public test site)'
-                  : `${k + 1} · ${p.name}${slots[k] ? ' (your stored sound)' : ''}. Press to load, hold to store your sound here, Option-hold to restore ${FACTORY[k].name}.`;
+    b.classList.toggle('empty', empty);
+    b.setAttribute('aria-label', `${k + 1}: ${empty ? 'empty' : p.name}`);
+    b.title = empty ? `${k + 1} · Empty. Hold to store your current sound here.`
+          : FACTORY[k].empty ? `${k + 1} · ${p.name} (your stored sound). Press to load, hold to store over it, Option-hold to clear.`
+          : `${k + 1} · ${p.name}${slots[k] ? ' (your stored sound)' : ''}. Press to load, hold to store your sound here, Option-hold to restore ${FACTORY[k].name}.`;
   });
 }
 try { const st = JSON.parse(localStorage.getItem('god.presets') || 'null'); if (st && Array.isArray(st.slots) && st.slots.length === FACTORY.length) slots = st.slots; } catch (e) {}
@@ -961,11 +1205,11 @@ markButtons();
 PRE.ready = true;
 $('#clicks').setAttribute('aria-pressed', String(clicksOn));
 $('#clicks').addEventListener('click', () => { clicksOn = !clicksOn; $('#clicks').setAttribute('aria-pressed', String(clicksOn)); try { localStorage.setItem('god.clicks', clicksOn ? '1' : '0'); } catch (e) {} if (clicksOn) detentFeedback(false); });
-$('#hint').textContent = 'Drag the Tree to play · A–K + W–U type notes · hold one, press another to slide';
-if (Bridge.kind === 'web') { $('#wake').hidden = false; $('#where').textContent = 'The real GOD engine (C++ compiled to WebAssembly), running in your browser.'; }
-else { $('#where').textContent = 'The real GOD engine inside the plug-in. Click the Tree once if typed notes don’t play.'; Bridge.start(); }
-octaveLabel(); layout(); fitDials(); sizeKnobs(); sizeVFD();
-new ResizeObserver(layout).observe(stage); addEventListener('resize', () => { fitDials(); sizeKnobs(); sizeVFD(); });
+$('#hint').textContent = 'Drag the Tree to play · A–K + W–U type notes · [ ] seek the bank';
+if (Bridge.kind === 'web') { $('#wake').hidden = false; $('#where').title = 'The real GOD engine (C++ compiled to WebAssembly), running in your browser.'; }
+else { $('#where').title = 'The real GOD engine inside the plug-in.'; $('#hint').textContent = 'Click the Tree, then type A–K + W–U · [ ] seek the bank'; Bridge.start(); }
+octaveLabel(); layout(); fitDials(); sizeKnobs(); sizeVFD(); sizeVol();
+new ResizeObserver(layout).observe(stage); addEventListener('resize', () => { fitDials(); sizeKnobs(); sizeVFD(); sizeVol(); });
 requestAnimationFrame(frame);
 })();
 </script>
