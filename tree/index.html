@@ -27,7 +27,7 @@ header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:ce
 @media (max-width:1100px){ header{grid-template-columns:auto auto} .headunit{grid-column:1/-1;grid-row:2;max-width:none} header .controls{justify-self:end} }
 .headunit{justify-self:center;width:100%;max-width:690px;display:flex;flex-direction:column;gap:6px;min-width:0}
 /* radio preset buttons: number on the cap, the sound's name silk-screened under it, an LED pip when active */
-.presets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) 0 repeat(3,minmax(0,1.15fr));gap:6px}
+.presets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) 0 repeat(6,minmax(0,1.15fr));gap:6px}
 .pbtn.mode .n{font-size:9px;letter-spacing:.18em;color:var(--ash)}
 .pbtn.mode .t{font-size:8.5px;color:rgb(var(--bone-rgb))}
 .pbtn.mode[aria-pressed="true"] .t{color:rgb(var(--amber-rgb))}
@@ -105,12 +105,15 @@ h1{font-family:var(--f-display);font-weight:500;font-size:26px;letter-spacing:.4
 .pillar .dial .name{font-size:18px}
 .pillar .dial canvas{max-width:none;flex:none}
 /* beside a pillar knob there is room for one word a line: the value sits under the function, never wrapped mid-way */
-@media (min-width:1101px){ .pillar .dial .sep{display:none} .pillar .dial .val{display:block;margin-top:1px} }
-@media (max-width:1100px){ .pillar .dial{grid-template-columns:auto;justify-items:center;padding:2px} .pillar .dial canvas{grid-row:auto;width:min(78px,9.5vh);height:min(78px,9.5vh)} .pillar .dial .name{font-size:16px} }
+@media (min-width:1441px){ .pillar .dial .sep{display:none} .pillar .dial .val{display:block;margin-top:1px} }
+/* five middle dials side by side need about 1366 px; narrower (the plug-in opens at 1180) they stack, name under knob */
+@media (max-width:1440px){ .pillar .dial{grid-template-columns:auto;justify-items:center;padding:2px} .pillar .dial canvas{grid-row:auto;width:min(78px,9.5vh);height:min(78px,9.5vh)} .pillar .dial .name{font-size:16px} }
 .dial.on canvas{filter:drop-shadow(0 0 16px rgba(var(--ember-rgb),.22))}
 .dial .num{font-family:var(--f-display);font-weight:600;font-size:10px;letter-spacing:.24em;color:var(--ember)}
 .dial .name{font-family:var(--f-name);font-style:italic;font-size:21px;line-height:1;letter-spacing:-.005em}
 .dial .fn{font-size:10px;letter-spacing:.14em;color:var(--ash);text-transform:uppercase}
+/* XI Flesh lives below the line: its name and subtext take the shadow tree's red (each skin's `below`) */
+.dial.below .name,.dial.below .fn{color:rgb(var(--below-rgb))}
 /* V Severity's function is GOD's signature: a stitched patch cut from the dial pods' leather, the word debossed into it */
 .dial .fn .lt{position:relative;display:inline-block;margin:2px 7px 2px 0;padding:4px 9px 4px 12px;vertical-align:middle;
   font:700 10px/1 var(--f-display);letter-spacing:.32em;color:rgba(var(--bone-rgb),.84);
@@ -182,12 +185,14 @@ const SKINS = {
            spark:'255,200,130', strand:'255,140,60', lit:'255,170,92', tickMajor:'255,172,72', tickMinor:'255,122,40',
            blood:'138,26,7', blood2:'160,34,8', shStrand:'255,90,20', shSpark:'255,80,20', stitch:'214,120,52',
            bone:'234,220,196', ash:'141,124,114', sheen:'255,236,214', bevel:'255,226,196', grainHi:'96,66,54', leather:'19,13,14',
-           coreHi:'255,210,154', coreLo:'106,26,6', coreMidA:'255,110,30', coreMidB:'255,170,30', stage:'#1c0d08', wakebg:'#2a1712', vfd:'255,176,74', vfdHot:'255,92,40' },
+           coreHi:'255,210,154', coreLo:'106,26,6', coreMidA:'255,110,30', coreMidB:'255,170,30', stage:'#1c0d08', wakebg:'#2a1712', vfd:'255,176,74', vfdHot:'255,92,40',
+           below:'198,92,36' },
   Blood: { void:'4,2,3', ember:'226,30,38', amber:'255,96,84', glow:'235,58,50', hot1:'255,124,110', hot2:'255,118,104',
            spark:'255,150,138', strand:'232,50,46', lit:'255,92,80', tickMajor:'255,88,76', tickMinor:'210,34,40',
            blood:'96,4,8', blood2:'122,6,10', shStrand:'205,16,24', shSpark:'222,22,30', stitch:'150,28,32',
            bone:'228,212,206', ash:'128,110,108', sheen:'255,226,220', bevel:'255,214,208', grainHi:'70,38,40', leather:'11,7,8',
-           coreHi:'255,176,166', coreLo:'74,3,6', coreMidA:'226,34,40', coreMidB:'255,96,84', stage:'#140405', wakebg:'#22080a', vfd:'255,52,44', vfdHot:'255,196,180' },
+           coreHi:'255,176,166', coreLo:'74,3,6', coreMidA:'226,34,40', coreMidB:'255,96,84', stage:'#140405', wakebg:'#22080a', vfd:'255,52,44', vfdHot:'255,196,180',
+           below:'215,69,62' },
 };
 let skinName = 'Ember';
 try { if (SKINS[localStorage.getItem('god.skin')]) skinName = localStorage.getItem('god.skin'); } catch (e) {}
@@ -198,6 +203,9 @@ function applySkinVars() {
   r.setProperty('--void-rgb', P.void); r.setProperty('--ember-rgb', P.ember); r.setProperty('--amber-rgb', P.amber);
   r.setProperty('--blood-rgb', P.blood); r.setProperty('--bone-rgb', P.bone); r.setProperty('--ash-rgb', P.ash);
   r.setProperty('--stage', P.stage); r.setProperty('--wakebg', P.wakebg);
+  // Flesh's lettering, below the line: the shadow tree's red, lifted just enough to read on the void (4.7:1 in both
+  // skins, the readable floor for small text; the SO BELOW lettering itself, 3.6:1 and 2.4:1, was too dark to read)
+  r.setProperty('--below-rgb', P.below);
 }
 applySkinVars();
 
@@ -261,6 +269,7 @@ const Bridge = juce ? {
 
 /* ---------- Nodes. Ids match core/include/god/params.h; nodes without an id are asleep (not built yet). ---------- */
 function fmtPct(v) { return Math.round(v * 100) + '%'; }
+const FLESH_OFF = .0125;   // under half a detent Flesh is off: the engine (GrainBed::kOff), this dial, GRAIN and the plug-in agree
 const NODES = [
   { num:'I',    name:'Crown',         fn:'Medium',  id:7, v:.30, info:'The playback medium: random wow and flutter, tape warmth, softened highs. A time that never existed.', fmt:fmtPct },
   { num:'II',   name:'Wisdom',        fn:'Tone',    id:5, v:.45, info:'Brightness of the pad.', fmt:v => { const f = 350 * Math.pow(28, v); return f >= 1000 ? (f / 1000).toFixed(1) + ' kHz' : Math.round(f) + ' Hz'; } },
@@ -272,6 +281,8 @@ const NODES = [
   { num:'VIII', name:'Discipline',    fn:'Glide',   id:2, v:.40, info:'Slide time. A slide never restarts the note.',      fmt:v => Math.round((.02 + v*v*.38) * 1000) + ' ms' },
   { num:'IX',   name:'Foundation',    fn:'Sub',     id:1, v:.72, info:'Level of the clean mono sub. All the way down is off.',                    fmt:v => v < .0125 ? 'off' : (-24 + 24*v).toFixed(1) + ' dB' },
   { num:'X',    name:'Kingdom',       fn:'Glue',    id:9, v:.35, info:'Gentle compression on everything: the finish.', fmt:fmtPct },
+  // below the line: the first node of the shadow tree
+  { num:'XI',   name:'Flesh',         fn:'Pound',   id:16, v:0, below:true, info:'A grain bed below the music, cut from GOD\'s own sounds. It follows the chord, keeps moving between the notes and fades after the keys let go. All the way down is off.', fmt:v => v < FLESH_OFF ? 'off' : fmtPct(v) },
 ];
 NODES.forEach(n => { n.live = n.id !== undefined; if (n.live) n.def = n.v; });
 const LIVE = NODES.map((n, i) => n.live ? i : -1).filter(i => i >= 0);
@@ -283,7 +294,7 @@ const DAAT = [0, 1.6];
 const PATHS = [[0,1],[0,2],[0,5],[1,2],[1,5],[1,3],[2,5],[2,4],[3,4],[3,5],[4,5],[3,6],[4,7],[5,6],[5,8],[5,7],[6,7],[6,8],[7,8],[6,9],[8,9],[7,9]];
 const ADJ = TP.map((_, i) => PATHS.map((p, k) => (p[0] === i || p[1] === i) ? k : -1).filter(k => k >= 0));
 const seed = PATHS.map(() => Math.random() * 10);
-const glow = new Float32Array(10);
+const glow = new Float32Array(NODES.length);
 
 /* ---------- Heavy analog dials: leather pods, 80s gauge faces, knurled chrome knobs with detents ---------- */
 const DETENTS = 40;                       // 41 positions, 2.5% each
@@ -488,6 +499,7 @@ function setNode(i, v, fromHost, quiet) {
   d.val.textContent = n.fmt(v);
   d.el.setAttribute('aria-valuenow', String(Math.round(v * 100))); d.el.setAttribute('aria-valuetext', n.fmt(v));
   if (i === sel) readout();
+  if (n.id === GRAIN_ID) showMaterial();   // GRAIN lights only while Flesh is up
   if (!fromHost) Bridge.send({ t:'p', id:n.id, v });
   if (!fromHost && PRE.ready && !PRE.loading) markEdited();
 }
@@ -545,6 +557,7 @@ function asleepNote(parent, idx) {
 $('#colR').classList.add('four');
 [1, 3, 6].forEach(i => makeDial(i, $('#colR')));      // right pillar: Wisdom, Mercy, Victory
 [0, 5, 8, 9].forEach(i => makeDial(i, $('#colM')));   // middle pillar, under the Tree: Crown, Beauty, Foundation, Kingdom
+makeDial(10, $('#colM')); dials[10].el.classList.add('below');   // then Flesh, below the line
 // Fit each dial column to its height, so four dials never spill into the header or the footer.
 function fitDials() {
   ['#colL', '#colR'].forEach(sel => {
@@ -603,6 +616,7 @@ function layout() {
 const UP = i => [cx0 + TP[i][0] * sc * 1.25, hy - (5.8 - TP[i][1]) * sc];
 const warp = y => Math.sin(y * .045 + T * .8) * (3 + lv.sub * 26) * (reduced ? .3 : 1);
 function DOWN(i) { const y = hy + (5.8 - TP[i][1]) * sc * ks; return [cx0 + TP[i][0] * sc * 1.25 * .9 + warp(y), y]; }
+function FLESH() { const y = hy + .55 * sc * ks; return [cx0 + warp(y), y]; }   // XI, on the shadow tree's middle line
 function ctrl(a, b, s, amp) {
   const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
   const o1 = Math.sin(T * .9 + s) * amp + Math.sin(T * 2.3 + s * 1.7) * amp * .35, o2 = Math.sin(T * 1.1 + s * 2.1 + 1.3) * amp + Math.sin(T * 2.9 + s) * amp * .3;
@@ -813,6 +827,9 @@ function frame(now) {
     g.strokeStyle = `rgba(${P.shStrand},${al * .22})`; g.lineWidth = 1.2; strand(a, b, seed[k] + 5, ampD * 1.3);
   });
   D.forEach((q, i) => { g.fillStyle = `rgba(${P.blood2},${.25 + glow[i] * .4})`; g.beginPath(); g.arc(q[0], q[1], 2.5 + glow[i] * 3, 0, Math.PI * 2); g.fill(); });
+  { const q = FLESH(), fl = Math.min(1, NODES[10].v * .7 + glow[10]);   // Flesh: a shadow node that swells as it is turned up
+    g.fillStyle = `rgba(${P.blood2},${.25 + fl * .5})`; g.beginPath(); g.arc(q[0], q[1], 2.5 + NODES[10].v * 3 + glow[10] * 3, 0, Math.PI * 2); g.fill();
+    if (sel === 10 || hover === 10) { g.strokeStyle = `rgba(${P.below},.9)`; g.lineWidth = 1.4; g.beginPath(); g.arc(q[0], q[1], 9, 0, Math.PI * 2); g.stroke(); } }
 
   const NP = TP.map((_, i) => UP(i));
   PATHS.forEach((p, k) => {
@@ -871,18 +888,23 @@ function frame(now) {
       g.fillText(n.live ? n.name : n.name + ' · asleep', pt[0] + side * r * 2.5, pt[1] + 3 + Math.max(14, sc * .18));
     }
   });
+  if (sel === 10 || hover === 10) {
+    const q = FLESH(); g.textAlign = 'left'; g.fillStyle = `rgb(${P.below})`;
+    g.font = `italic ${Math.max(14, Math.round(sc * .18))}px Didot,"Bodoni 72",Georgia,serif`; g.fillText('XI  Flesh', q[0] + 16, q[1] + 5);
+  }
   const dp = [cx0, hy - (5.8 - DAAT[1]) * sc];
   g.setLineDash([2, 4]); g.strokeStyle = `rgba(${P.bone},${.25 + Math.sin(T * 1.3) * .1 + daatPulse * .5})`; g.lineWidth = 1;
   g.beginPath(); g.arc(dp[0], dp[1], r * 1.2, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
-  daatPulse *= .93; for (let i = 0; i < 10; i++) glow[i] *= .93;
+  daatPulse *= .93; for (let i = 0; i < NODES.length; i++) glow[i] *= .93;
   requestAnimationFrame(frame);
 }
 function local(e) { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }
-function hitNode(p) {
-  const r = Math.max(14, sc * .2);
-  for (let i = 0; i < 10; i++) { const q = UP(i); if (Math.hypot(q[0] - p[0], q[1] - p[1]) < r) return i; }
-  const dp = [cx0, hy - (5.8 - DAAT[1]) * sc]; if (Math.hypot(dp[0] - p[0], dp[1] - p[1]) < r) return 'daat';
-  return null;
+function hitNode(p) {   // the nearest node in reach: Flesh sits just under Kingdom, so the first one found would steal its clicks
+  const r = Math.max(14, sc * .2), pts = TP.map((_, i) => [i, UP(i)]);
+  pts.push([10, FLESH()], ['daat', [cx0, hy - (5.8 - DAAT[1]) * sc]]);
+  let hit = null, best = r;
+  pts.forEach(([i, q]) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < best) { best = d; hit = i; } });
+  return hit;
 }
 let dragging = false, dragNote = -1;
 const degAt = p => DRAG_SCALE[Math.min(6, Math.floor(clamp(p[0] / W) * 7))];
@@ -914,7 +936,8 @@ if (juce) juce.addEventListener('godState', s => {
   if (typeof s.ui === 'string' && s.ui !== lastUi) { lastUi = s.ui; if (s.ui) applyUi(s.ui, true); }
   if (s.kits && !Bridge.kitNames) { Bridge.kitNames = s.kits; if (Bridge.onKit) Bridge.onKit(s.kits.length); }
   if (s.p && Bridge.kitNames) syncSource(s.p[SRC_ID], s.p[KIT_ID]);   // follow the host (automation, saved sessions)
-  if (s.p) { syncVoice(s.p[VOICE_ID]); if (s.p[LEAD_ID] !== undefined) leadLevel = s.p[LEAD_ID]; syncJust(s.p[JUST_ID]); }
+  if (s.p) { syncVoice(s.p[VOICE_ID]); if (s.p[LEAD_ID] !== undefined) leadLevel = s.p[LEAD_ID]; syncJust(s.p[JUST_ID]); syncMaterial(s.p[MAT_ID]); syncLayer(s.p[LAYER_ID], s.p[BLEND_ID], s.p[OCT_ID]);
+           syncPadVoice(s.p[PADV_ID]); if (!feelDrag) syncPerform(s.p[PERF_ID], s.p[FEEL_ID]); }
   if (s.p && s.p[VOL_ID] !== undefined && !volDrag) setVolume(s.p[VOL_ID], true);   // automation and saved sessions
   lv.sub += ((s.sub || 0) - lv.sub) * .4; lv.mid += ((s.mid || 0) - lv.mid) * .4; lv.peak = s.peak || 0; if (s.bands) lv.bands = s.bands;
 });
@@ -927,9 +950,12 @@ async function wake() {
   LIVE.forEach(i => Bridge.send({ t:'p', id:NODES[i].id, v:NODES[i].v }));
   Bridge.send({ t:'p', id:VOICE_ID, v:voiceState / VMAX }); Bridge.send({ t:'p', id:LEAD_ID, v:leadLevel });   // Keys, chosen before waking
   Bridge.send({ t:'p', id:JUST_ID, v:justOn ? 1 : 0 });
+  Bridge.send({ t:'p', id:MAT_ID, v:matState / 3 });   // Grain, chosen before waking
+  sendLayer();                                          // and the Layer
+  setPadVoice(padVoice, true); setPerform(playMode, feel, true);   // Pad and Play
   Bridge.send({ t:'p', id:VOL_ID, v:volume });
   $('#wake').hidden = true; $('#demo').hidden = false;
-  for (let i = 0; i < 10; i++) glow[i] = NODES[i].live ? 1 : .4;
+  for (let i = 0; i < NODES.length; i++) glow[i] = NODES[i].live ? 1 : .4;
   burst(9, 14);
 }
 $('#wakeBtn').addEventListener('click', wake);
@@ -990,6 +1016,8 @@ const VOICE_INFO = ['Every note plays the pad, with the 808 underneath.',
   'A church organ, eight ranks and a breath of air.', 'A cursed music box: steel tines that ring on.', 'A crystal pluck.'];
 const CYCLE = [0, 3, 1, 5, 6, 9, 8, 2, 4, 7];   // Pad, Bell, Drift, Brass, Line, Glass, Music Box, Toll, Choir, Organ
 let voiceState = 3, leadLevel = .7;   // the opening sound, FAVORITE, plays Bell from C4 up
+let layerState = 0, layerBlend = .7, layerOct = 0;   // Layer, Keys' second voice: off, 70% of Keys, with it (below)
+function octWord(o) { return o === 0 ? '' : (o > 0 ? ` +${o}` : ` \u2212${-o}`); }
 function setVoice(state, quiet) {
   voiceState = clamp(Math.round(state), 0, VMAX);
   Bridge.send({ t:'p', id:VOICE_ID, v: voiceState / VMAX });
@@ -1004,9 +1032,44 @@ function setVoice(state, quiet) {
   glow[6] = 1; burst(6, 6);
 }
 function stepVoice(dir) { const i = CYCLE.indexOf(voiceState); setVoice(CYCLE[(Math.max(0, i) + dir + CYCLE.length) % CYCLE.length]); }
-function showVoice() { $('#keys .t').textContent = VOICES[voiceState]; $('#keys').setAttribute('aria-pressed', voiceState ? 'true' : 'false'); }
+function showVoice() {   // KEYS reads the voice, or both voices when a Layer is stacked on it ("BELL + DRIFT −1")
+  $('#keys .t').textContent = voiceState && layerState ? `${VLAMP[voiceState]} + ${VLAMP[layerState]}${octWord(layerOct)}` : VOICES[voiceState];
+  $('#keys').setAttribute('aria-pressed', voiceState ? 'true' : 'false');
+}
 setTimeout(showVoice, 0);   // the button exists once the preset row is built
 function syncVoice(v) { if (v === undefined) return; const st = clamp(Math.round(v * VMAX), 0, VMAX); if (st !== voiceState) { voiceState = st; showVoice(); } }
+
+/* ---------- Layer: Keys' second voice, stacked on the first from C4 up, like FAVORITE's layers but inside Keys (the
+   engine's layer, parameters 18-20). Shift-click KEYS for the next voice (Shift-Option-click: the last), Command-click
+   (Ctrl-click) to move it an octave, from two down to two up. Bank sounds carry their own. It plays only while Keys has
+   a voice ---------- */
+const LAYER_ID = 18, BLEND_ID = 19, OCT_ID = 20;
+function sendLayer() {
+  Bridge.send({ t:'p', id:LAYER_ID, v: layerState / VMAX });
+  Bridge.send({ t:'p', id:BLEND_ID, v: layerBlend });
+  Bridge.send({ t:'p', id:OCT_ID, v: (layerOct + 2) / 4 });
+}
+function setLayer(state, blend, oct, quiet) {
+  layerState = clamp(Math.round(state), 0, VMAX);
+  if (blend !== undefined) layerBlend = clamp(blend, 0, 1);
+  if (oct !== undefined) layerOct = clamp(Math.round(oct), -2, 2);
+  sendLayer(); showVoice();
+  if (quiet) return;
+  markEdited();
+  const name = w => VOICES[w][0] + VOICES[w].slice(1).toLowerCase();
+  $('#now').innerHTML = layerState
+    ? `<b>Layer</b><i>${name(layerState)}${octWord(layerOct)}</i>Stacked on ${voiceState ? name(voiceState) : 'Keys (choose a voice first)'}, from C4 up. Shift-click KEYS for the next voice, Command-click to move it an octave.`
+    : '<b>Layer</b><i>Off</i>Keys plays one voice. Shift-click KEYS to stack a second on it.';
+  glow[6] = 1; burst(6, 6);
+}
+function stepLayer(dir) { const i = CYCLE.indexOf(layerState); setLayer(CYCLE[(Math.max(0, i) + dir + CYCLE.length) % CYCLE.length]); }
+function stepOctave() { setLayer(layerState, undefined, layerOct >= 2 ? -2 : layerOct + 1); }
+function syncLayer(l, b, o) {   // follow the host (automation, saved sessions)
+  if (l === undefined) return;
+  const st = clamp(Math.round(l * VMAX), 0, VMAX), oc = o === undefined ? layerOct : clamp(Math.round(o * 4) - 2, -2, 2);
+  if (b !== undefined) layerBlend = b;
+  if (st !== layerState || oc !== layerOct) { layerState = st; layerOct = oc; showVoice(); }
+}
 
 /* ---------- Tune: equal temperament, or Just. Just tunes every chord to whole-number ratios from its lowest key (which
    stays in equal temperament, with the 808), so the chord stops beating and rings as one sound; the pad locks into one
@@ -1028,52 +1091,170 @@ function showJust() { $('#just .t').textContent = justOn ? 'JUST' : 'EQUAL'; $('
 setTimeout(showJust, 0);   // the button exists once the preset row is built
 function syncJust(v) { if (v === undefined) return; const on = v > .5; if (on !== justOn) { justOn = on; showJust(); } }
 
+/* ---------- Grain: what Flesh's grain bed is cut from, rendered from GOD's own sounds when it loads (core/include/god/Grain.h).
+   Flesh (XI, below the line) is how much of it plays; the button lights only while Flesh is up ---------- */
+const GRAIN_ID = 16, MAT_ID = 17;
+const MATS = ['PAD', 'CHOIR', 'ORGAN', 'BREATH'];
+const MAT_INFO = ["GOD's own analog pad, cut into grains.", 'The ghost choir, cut into grains.', 'The church organ, cut into grains.', 'Breath through the note: airy, but in tune.'];
+let matState = 0;
+function setMaterial(m, quiet) {
+  matState = clamp(Math.round(m), 0, MATS.length - 1);
+  Bridge.send({ t:'p', id:MAT_ID, v:matState / 3 });
+  showMaterial();
+  if (quiet) return;
+  markEdited();
+  const name = MATS[matState][0] + MATS[matState].slice(1).toLowerCase();
+  $('#now').innerHTML = `<b>Grain</b><i>${name}</i>${MAT_INFO[matState]}` + (NODES[byParam[GRAIN_ID]].v >= FLESH_OFF ? '' : ' Turn Flesh up to hear it.');
+  glow[byParam[GRAIN_ID]] = 1;
+}
+function stepMaterial(dir) { setMaterial((matState + dir + MATS.length) % MATS.length); }
+function showMaterial() {
+  const b = $('#grain'); if (!b) return;
+  b.querySelector('.t').textContent = MATS[matState]; b.setAttribute('aria-pressed', NODES[byParam[GRAIN_ID]].v >= FLESH_OFF ? 'true' : 'false');
+}
+setTimeout(showMaterial, 0);   // the button exists once the preset row is built
+function syncMaterial(v) { if (v === undefined) return; const m = clamp(Math.round(v * 3), 0, MATS.length - 1); if (m !== matState) { matState = m; showMaterial(); } }
+
+/* ---------- Pad: what the chords are made of (core/include/god/Pad.h, Pad Voice). Lush is GOD's own analog pad; the
+   others came from the team's darkwave and darksynth recipes and the Blade Runner notes (2026-12-03). New notes take
+   it; with Tune on Just every pad voice is Lush, since the lock is Lush's raw saw ---------- */
+const PADV_ID = 21;
+const PADS = ['LUSH', 'COLD', 'SILK', 'GRIT', 'HOOVER', 'NOIR'];
+const PAD_INFO = ["GOD's own analog pad.",
+  'Darkwave: a still, closed saw with a square under it, through a Juno-style chorus. No swell.',
+  'A string machine: two slowly turning pulses, a slow swell and a long release, through the ensemble.',
+  'Darksynth: two detuned saws driven into a resonant filter, a little crushed.',
+  'The rave hoover: three swirling saws that dive into every note, a square sub under them.',
+  'Blade Runner brass: FM, detuned wide, swelling in over two seconds. Turn Space right up.'];
+let padVoice = 0;
+function setPadVoice(m, quiet) {
+  padVoice = clamp(Math.round(m), 0, PADS.length - 1);
+  Bridge.send({ t:'p', id:PADV_ID, v:padVoice / 5 });
+  showPadVoice();
+  if (quiet) return;
+  markEdited();
+  const name = PADS[padVoice][0] + PADS[padVoice].slice(1).toLowerCase();
+  $('#now').innerHTML = `<b>Pad</b><i>${name}</i>${PAD_INFO[padVoice]}` + (padVoice && justOn ? ' Tune is on Just, so the pad plays Lush.' : '');
+  glow[byParam[6]] = 1;
+}
+function showPadVoice() { const b = $('#padv'); if (!b) return; b.querySelector('.t').textContent = PADS[padVoice]; b.setAttribute('aria-pressed', padVoice ? 'true' : 'false'); }
+setTimeout(showPadVoice, 0);   // the button exists once the preset row is built
+function syncPadVoice(v) { if (v === undefined) return; const m = clamp(Math.round(v * 5), 0, PADS.length - 1); if (m !== padVoice) { padVoice = m; showPadVoice(); } }
+
+/* ---------- Play: how the keys are played (core/include/god/Engine.h, Perform), with its Feel dial. Click PLAY for the
+   next way, Option-click for the last; drag it up or down (or scroll over it, or the arrow keys) to turn Feel.
+   Touch: as played at 0, then a strum that widens, then slop past halfway. Arpeggio: the chord held below C4 runs up on
+   Keys from C5, eighths to thirty-seconds at the tempo. Harp: each new chord sweeps up on Keys, slow to fast ---------- */
+const PERF_ID = 22, FEEL_ID = 23;
+const PLAYS = ['TOUCH', 'ARP', 'HARP'], RATES = ['1/8', '1/8T', '1/16', '1/16T', '1/32'];
+const RATE_WORDS = ['eighths', 'eighth triplets', 'sixteenths', 'sixteenth triplets', 'thirty-seconds'];
+let playMode = 0, feel = 0, feelDrag = false;
+function playText() {
+  const pct = Math.round(feel * 100);
+  if (playMode === 1) return 'ARP ' + RATES[Math.round(feel * 4)];
+  if (playMode === 2) return 'HARP ' + pct;
+  return feel <= 0 ? 'TOUCH' : (feel > .5 ? 'SLOP ' : 'STRUM ') + pct;
+}
+function playInfo() {
+  if (playMode === 1) return `<b>Play</b><i>Arpeggio</i>Hold a chord below C4: Keys runs up it from C5 in ${RATE_WORDS[Math.round(feel * 4)]}, at the tempo. Drag PLAY up or down for the speed.`;
+  if (playMode === 2) return `<b>Play</b><i>Harp</i>Each chord you put down below C4 sweeps up on Keys from C5, over ${2 + Math.round(feel * 2)} octaves, ${feel < .5 ? 'slowly' : 'fast'}. Drag PLAY up or down for the speed.`;
+  if (feel <= 0) return '<b>Play</b><i>Touch</i>Every key sounds the moment you press it. Drag PLAY up for a strum, further for slop.';
+  const ms = Math.round(Math.min(feel / .6, 1) * 40);
+  return feel > .5 ? `<b>Play</b><i>Slop</i>Chords roll up from the lowest key, ${ms} ms a string, with the timing and the touch loosened like a lazy hand.`
+                   : `<b>Play</b><i>Strum</i>Chords roll up from the lowest key, ${ms} ms a string. Further up, slop.`;
+}
+function setPerform(mode, f, quiet) {
+  playMode = clamp(Math.round(mode), 0, PLAYS.length - 1);
+  if (f !== undefined) feel = clamp(f, 0, 1);
+  Bridge.send({ t:'p', id:PERF_ID, v:playMode / 2 });
+  Bridge.send({ t:'p', id:FEEL_ID, v:feel });
+  showPerform();
+  if (quiet) return;
+  markEdited();
+  $('#now').innerHTML = playInfo();
+  glow[6] = 1;
+}
+function stepPerform(dir) { setPerform((playMode + dir + PLAYS.length) % PLAYS.length); }
+function showPerform() { const b = $('#play'); if (!b) return; b.querySelector('.t').textContent = playText(); b.setAttribute('aria-pressed', playMode || feel > 0 ? 'true' : 'false'); b.setAttribute('aria-valuetext', playText()); }
+setTimeout(showPerform, 0);   // the button exists once the preset row is built
+function syncPerform(m, f) {   // follow the host (automation, saved sessions)
+  if (m === undefined) return;
+  const mm = clamp(Math.round(m * 2), 0, PLAYS.length - 1), ff = f === undefined ? feel : f;
+  if (mm !== playMode || Math.abs(ff - feel) > 1e-4) { playMode = mm; feel = ff; showPerform(); }
+}
+
 /* ---------- Radio presets: six chrome buttons under the display ----------
    Press: load the sound. Hold: store your current sound on that button (like storing a station). Option-hold: give the
    button its original sound back. Keys 1-6 recall too. Stored sounds live in the browser, and in the plug-in they are
    saved with the Live session. Each factory sound is its own instrument, never a variation of its neighbour
    (2026-12-02, the team: "very solid sounds, each different from the next"). Empty buttons are memories to store into. */
-const PKEYS = { leather:0, sub:1, glide:2, body:3, space:4, tone:5, pad:6, medium:7, motion:8, glue:9, source:10, kit:11, voice:12, lead:13 };
+const kv = m => m / VMAX;   // the Keys value for melody voice m
+const PKEYS = { leather:0, sub:1, glide:2, body:3, space:4, tone:5, pad:6, medium:7, motion:8, glue:9, source:10, kit:11, voice:12, lead:13, grain:16 };
 const FACTORY = [
   // 1 FAVORITE: the whole record. Chords, the 808 under them, the bell melody on top. The team's own pick, saved from
   //   a session (presets/2026-12-01-favorite.json); also GOD's opening sound
   { name:'FAVORITE',      v:{ leather:.6313, sub:.72, glide:.40, body:.625, space:.50, tone:.45, pad:.70, medium:.30, motion:.20, glue:.35, source:0, kit:0, voice:1/3, lead:.7 } },
   // 2 BLACK LEATHER: the 808 alone, as its own instrument. No pad, no melody: every key plays it. High Leather brings in
-  //   the full recipe (body band, squeezed grit that keeps sounding as the sub rings out, a faint rattle); long, dry, sliding
-  { name:'BLACK LEATHER', v:{ leather:.88, sub:.80, glide:.50, body:.90, space:.12, tone:.40, pad:0, medium:.20, motion:0, glue:.55, source:0, kit:0, voice:0, lead:.7 } },
+  //   the full recipe (body band, squeezed grit that keeps sounding as the sub rings out, a faint rattle); long, dry, sliding.
+  //   Sub .95, up from .80: "a bit thin", so heavier (the team picked it, 2026-12-03)
+  { name:'BLACK LEATHER', v:{ leather:.88, sub:.95, glide:.50, body:.90, space:.12, tone:.40, pad:0, medium:.20, motion:0, glue:.55, source:0, kit:0, voice:0, lead:.7 } },
   { name:'EMPTY', empty:true },
-  { name:'NIGHT DRIVE',   v:{ leather:.45, sub:.62, glide:.30, body:.55, space:.55, tone:.62, pad:.80, medium:.25, motion:.45, glue:.40, source:0, kit:0, voice:0, lead:.7 } },
+  // 4 NIGHT DRIVE: darksynth. The new Line lead runs an arpeggio in sixteenths over the Grit pad and a heavy 808.
+  //   Rebuilt 2026-12-03: the old one (a bright pad alone) "sounded casio and generic"
+  { name:'NIGHT DRIVE',   v:{ leather:.70, sub:.74, glide:.35, body:.70, space:.55, tone:.40, pad:.70, medium:.25, motion:.45, glue:.55, source:0, kit:0, voice:kv(6), lead:.70, padvoice:.6, perform:.5, feel:.5 } },
   { name:'EMPTY', empty:true },
   { name:'EMPTY', empty:true },
 ];
 /* The bank: GOD's signature sounds, tuned like a car radio. SEEK (the rocker right of the display), the mouse wheel over
    the display, or the [ and ] keys step through them; the display shows each one's genre like a radio's programme type.
-   Every one is layered like FAVORITE (the 808 and the pad below C4, a melody voice above) and each is its own
-   instrument, never a variation of its neighbour. Recipes and sources: docs/knowledge/sound-recipes/signature-keys.md */
-const kv = m => m / VMAX;   // the Keys value for melody voice m
+   Every one is layered like FAVORITE (the 808 and the pad below C4, a melody voice above; most stack a second voice on
+   it with the Layer) and each is its own instrument, never a variation of its neighbour. Recipes and sources: docs/knowledge/sound-recipes/signature-keys.md */
 const BANK = [
   { pty:'PHONK',     ...FACTORY[0] },
-  // the cowbell blown out, the way drift phonk and Brazilian phonk run it: hard, dry, nearly mono, no pad
-  { pty:'DRIFT',     name:'BLOWN BELL',   v:{ leather:.85, sub:.75, glide:.55, body:.75, space:.18, tone:.55, pad:0,   medium:.12, motion:.12, glue:.70, source:0, kit:0, voice:kv(1), lead:.85 } },
-  // the Memphis tape: the cowbell through a worn cassette, darker and wobbling, a little pad underneath
-  { pty:'MEMPHIS',   name:'CASSETTE',     v:{ leather:.55, sub:.70, glide:.25, body:.45, space:.30, tone:.32, pad:.55, medium:.80, motion:.30, glue:.55, source:0, kit:0, voice:kv(3), lead:.80 } },
-  // military phonk: a war horn over a heavy 808
-  { pty:'MILITARY',  name:'WAR HORN',     v:{ leather:.75, sub:.78, glide:.35, body:.70, space:.42, tone:.50, pad:.25, medium:.15, motion:.18, glue:.60, source:0, kit:0, voice:kv(5), lead:.75 } },
+  // the cowbell blown out, the way drift phonk and Brazilian phonk run it: hard, dry, nearly mono, no pad; a clean
+  //   bell an octave up rides the crunch, so the hook cuts through anything. Warmer since 2026-12-03 ("a bit tinny at the
+  //   high"): the upper bell lower (blend .40), less bright (tone .45), a little more room (space .28)
+  { pty:'DRIFT',     name:'BLOWN BELL',   v:{ leather:.85, sub:.75, glide:.55, body:.75, space:.28, tone:.45, pad:0,   medium:.12, motion:.12, glue:.70, source:0, kit:0, voice:kv(1), lead:.85, layer:kv(3), blend:.40, octave:.75 } },
+  // the Memphis tape: the cowbell through a worn cassette, darker and wobbling, a little pad underneath, and a music
+  //   box an octave up twinkling over it like a horrorcore loop (octave +2 since 2026-12-03, when the music box was
+  //   screwed down an octave: it sits where it did)
+  { pty:'MEMPHIS',   name:'CASSETTE',     v:{ leather:.55, sub:.70, glide:.25, body:.45, space:.30, tone:.32, pad:.55, medium:.80, motion:.30, glue:.55, source:0, kit:0, voice:kv(3), lead:.80, layer:kv(8), blend:.50, octave:1 } },
+  // dark trap bells: the bell doubled an octave down for its body, a sliding 808, a dark room (the funeral bell that
+  //   was the double rang on between the notes like an ambient haze; the team heard it, 2026-12-03)
+  { pty:'TRAP',      name:'OBSIDIAN',     v:{ leather:.72, sub:.76, glide:.45, body:.80, space:.60, tone:.42, pad:.35, medium:.20, motion:.30, glue:.55, source:0, kit:0, voice:kv(3), lead:.72, layer:kv(3), blend:.65, octave:.25 } },
   { pty:'808',       ...FACTORY[1] },
-  // witch house: a funeral bell in a big dark room, the pad and the tape under it
-  { pty:'WITCH',     name:'BURIAL BELL',  v:{ leather:.45, sub:.66, glide:.30, body:.80, space:.80, tone:.30, pad:.50, medium:.40, motion:.35, glue:.40, source:0, kit:0, voice:kv(2), lead:.70 } },
-  { pty:'WITCH',     name:'GHOST CHOIR',  v:{ leather:.35, sub:.60, glide:.30, body:.70, space:.85, tone:.35, pad:.45, medium:.50, motion:.25, glue:.35, source:0, kit:0, voice:kv(4), lead:.75 } },
-  { pty:'WITCH',     name:'BLACK MASS',   v:{ leather:.70, sub:.72, glide:.45, body:.85, space:.90, tone:.40, pad:.30, medium:.30, motion:.15, glue:.45, source:0, kit:0, voice:kv(7), lead:.70 } },
-  { pty:'WITCH',     name:'LULLABY',      v:{ leather:.40, sub:.62, glide:.25, body:.55, space:.65, tone:.55, pad:.45, medium:.85, motion:.50, glue:.35, source:0, kit:0, voice:kv(8), lead:.70 } },
+  // witch house: a funeral bell with ghosts singing its note, in a big dark room, the pad and the tape under it
+  { pty:'WITCH',     name:'BURIAL BELL',  v:{ leather:.45, sub:.66, glide:.30, body:.80, space:.80, tone:.30, pad:.50, medium:.40, motion:.35, glue:.40, source:0, kit:0, voice:kv(2), lead:.70, layer:kv(4), blend:.60, octave:.5 } },
+  // the choir with a second choir an octave down: low voices under the high ones
+  { pty:'WITCH',     name:'GHOST CHOIR',  v:{ leather:.35, sub:.60, glide:.30, body:.70, space:.85, tone:.35, pad:.45, medium:.50, motion:.25, glue:.35, source:0, kit:0, voice:kv(4), lead:.68, layer:kv(4), blend:.60, octave:.25 } },
+  // the organ and the choir together: the mass itself
+  { pty:'WITCH',     name:'BLACK MASS',   v:{ leather:.70, sub:.72, glide:.45, body:.85, space:.90, tone:.40, pad:.30, medium:.30, motion:.15, glue:.45, source:0, kit:0, voice:kv(7), lead:.70, layer:kv(4), blend:.60, octave:.5 } },
+  // Rebuilt 2026-12-03, after the team's first listen ("casio", "a childrens toy", "generic", "all of them"): the voices
+  //   they were built on (Line, Glass, Brass, Music Box) were rebuilt, and each sound now has its own pad and its own
+  //   way of playing (Pad, Play). SCORE LEVIATHAN was cut ("i dont like score").
+  // the cursed lullaby: the music box screwed down and wowing like slowed tape, ghosts singing under it, harped up from
+  //   each chord over the cold pad (the funeral bell that rang between the notes, the "strange aura", is gone)
+  { pty:'WITCH',     name:'LULLABY',      v:{ leather:.35, sub:.62, glide:.25, body:.55, space:.75, tone:.35, pad:.40, medium:.65, motion:.35, glue:.35, source:0, kit:0, voice:kv(8), lead:.74, layer:kv(4), blend:.45, octave:.5, padvoice:.2, perform:1, feel:.1 } },
+  // cloud rap: the choir with FM glass sparkling on the same notes, over the silk pad in a huge space, played sloppy
+  { pty:'CLOUD',     name:'AFTERLIFE',    v:{ leather:.35, sub:.68, glide:.35, body:.75, space:.92, tone:.45, pad:.72, medium:.45, motion:.35, glue:.40, source:0, kit:0, voice:kv(4), lead:.70, layer:kv(9), blend:.45, octave:.5, padvoice:.4, perform:0, feel:.8 } },
+  // plugg: sparkling glass arpeggios in sixteenths with the Juno lead an octave under them, over the silk pad
+  { pty:'PLUGG',     name:'HALO',         v:{ leather:.50, sub:.70, glide:.65, body:.70, space:.70, tone:.55, pad:.50, medium:.25, motion:.40, glue:.45, source:0, kit:0, voice:kv(9), lead:.36, layer:kv(6), blend:.40, octave:.25, padvoice:.4, perform:.5, feel:.5 } },
   { pty:'DARKWAVE',  ...FACTORY[3] },
-  { pty:'DARKWAVE',  name:'COLD LINE',    v:{ leather:.50, sub:.66, glide:.35, body:.60, space:.50, tone:.50, pad:.55, medium:.20, motion:.45, glue:.45, source:0, kit:0, voice:kv(6), lead:.70 } },
-  { pty:'NIGHTWAVE', name:'CRYSTAL',      v:{ leather:.35, sub:.62, glide:.30, body:.55, space:.62, tone:.72, pad:.60, medium:.15, motion:.55, glue:.40, source:0, kit:0, voice:kv(9), lead:.62 } },
-  // rage: the lead pushed bright and loud over a long, sliding 808
-  { pty:'RAGE',      name:'VAMP',         v:{ leather:.80, sub:.72, glide:.60, body:.80, space:.30, tone:.78, pad:.20, medium:.10, motion:.30, glue:.70, source:0, kit:0, voice:kv(6), lead:.78 } },
-  // the film-score bed: a full dark pad shut down to 460 Hz over a long clean 808, a horn above, a 7 s cathedral.
-  //   Made from a parameter sheet the team asked to keep for later (presets/2026-12-02-leviathan.json); automate
-  //   Wisdom (Tone) upward over 8-14 s for the slow swell
-  { pty:'SCORE',     name:'LEVIATHAN',    v:{ leather:.20, sub:.85, glide:.30, body:1,   space:.95, tone:.08, pad:1,   medium:.30, motion:.10, glue:.70, source:0, kit:0, voice:kv(5), lead:.75 } },
+  // darkwave: the Juno lead alone, filter mostly shut, over the cold pad, a light strum
+  { pty:'DARKWAVE',  name:'COLD LINE',    v:{ leather:.50, sub:.68, glide:.30, body:.65, space:.55, tone:.42, pad:.55, medium:.35, motion:.40, glue:.45, source:0, kit:0, voice:kv(6), lead:.74, padvoice:.2, perform:0, feel:.3 } },
+  // eighties synth brass swelling in under the Juno lead, over the silk pad
+  { pty:'DARKWAVE',  name:'NEON SIN',     v:{ leather:.55, sub:.68, glide:.35, body:.60, space:.55, tone:.55, pad:.55, medium:.20, motion:.30, glue:.55, source:0, kit:0, voice:kv(5), lead:.70, layer:kv(6), blend:.55, octave:.5, padvoice:.4, perform:0, feel:.2 } },
+  // nightwave: FM glass and the music box an octave up, harped fast over the cold pad
+  { pty:'NIGHTWAVE', name:'CRYSTAL',      v:{ leather:.45, sub:.66, glide:.30, body:.60, space:.80, tone:.48, pad:.45, medium:.25, motion:.55, glue:.40, source:0, kit:0, voice:kv(9), lead:.43, layer:kv(8), blend:.50, octave:.75, padvoice:.2, perform:1, feel:.7 } },
+  // rage: the Juno lead doubled an octave up and driven bright, over the grit pad and the long sliding 808 (the rumble
+  //   the team liked, kept)
+  { pty:'RAGE',      name:'VAMP',         v:{ leather:.85, sub:.76, glide:.60, body:.85, space:.30, tone:.80, pad:.45, medium:.15, motion:.25, glue:.70, source:0, kit:0, voice:kv(6), lead:.78, layer:kv(6), blend:.70, octave:.75, padvoice:.6, perform:0, feel:0 } },
+  // the rave hoover: the chords are the hoover itself, diving into every chord over the 808 (the team asked for "a
+  //   super solid dominator / hoover sound", 2026-12-03)
+  { pty:'RAVE',      name:'HOOVER',       v:{ leather:.70, sub:.72, glide:.40, body:.70, space:.45, tone:.55, pad:.80, medium:.15, motion:.25, glue:.60, source:0, kit:0, voice:0, lead:.70, padvoice:.8, perform:0, feel:0 } },
+  // Blade Runner: the FM brass wall swelling in a huge hall, glass arpeggios glittering high above, no 808 (from the
+  //   team's Blade Runner notes, docs/research/inbox/2026-12-03-07-deepseek-offworld-blade-runner.md)
+  { pty:'NOIR',      name:'NEON RAIN',    v:{ leather:0,   sub:0,   glide:.30, body:.60, space:.97, tone:.45, pad:.70, medium:.40, motion:.35, glue:.35, source:0, kit:0, voice:kv(9), lead:.38, padvoice:1, perform:.5, feel:.5 } },
 ];
 let slots = FACTORY.map(() => null);   // sounds stored on the buttons (null: the original)
 let current = 0, presetName = FACTORY[0].name, edited = false, lastUi = null;
@@ -1086,17 +1267,26 @@ function snapshot() {
   const v = {}, names = Bridge.kitNames || [];
   for (const [key, id] of Object.entries(PKEYS)) { const i = byParam[id]; if (i !== undefined) v[key] = NODES[i].v; }
   v.source = srcState ? 1 : 0; v.kit = srcState && names.length ? (srcState - .5) / names.length : 0;
-  v.voice = voiceState / VMAX; v.lead = leadLevel; v.just = justOn ? 1 : 0;
+  v.voice = voiceState / VMAX; v.lead = leadLevel; v.just = justOn ? 1 : 0; v.material = matState / 3;
+  v.layer = layerState / VMAX; v.blend = layerBlend; v.octave = (layerOct + 2) / 4;
+  v.padvoice = padVoice / 5; v.perform = playMode / 2; v.feel = feel;
   return v;
 }
-function applySound(p) {   // every dial, the 808 source, Keys and Tune, from a stored sound (sounds stored before Tune are equal)
+function applySound(p) {   // every dial, the 808 source, Keys, Tune, Grain, Pad and Play, from a stored sound (sounds stored before Tune
+                           // are equal; sounds stored before Flesh load with Flesh off, on Pad)
   PRE.loading = true;
   for (const [key, id] of Object.entries(PKEYS)) { const i = byParam[id]; if (i !== undefined && p.v[key] !== undefined) setNode(i, p.v[key], false, true); }
   const names = Bridge.kitNames || [];
   setSource((p.v.source || 0) > .5 && names.length ? Math.min(names.length - 1, Math.floor((p.v.kit || 0) * names.length)) + 1 : 0, true);
   setVoice(Math.round((p.v.voice || 0) * VMAX), true);
   leadLevel = p.v.lead === undefined ? .7 : p.v.lead; Bridge.send({ t:'p', id:LEAD_ID, v:leadLevel });
+  setLayer(Math.round((p.v.layer || 0) * VMAX), p.v.blend === undefined ? .7 : p.v.blend,   // sounds stored before the Layer: off
+           p.v.octave === undefined ? 0 : Math.round(p.v.octave * 4) - 2, true);
   setJust((p.v.just || 0) > .5, true);
+  setNode(byParam[GRAIN_ID], p.v.grain || 0, false, true);
+  setMaterial(Math.round((p.v.material || 0) * 3), true);
+  setPadVoice(Math.round((p.v.padvoice || 0) * 5), true);                  // sounds stored before Pad and Play: Lush,
+  setPerform(Math.round((p.v.perform || 0) * 2), p.v.feel || 0, true);     // played as touched
   PRE.loading = false;
   edited = false;
   if (!reduced) vfdBoot = performance.now() - 450;   // the name types in, like the head unit tuning
@@ -1167,15 +1357,40 @@ FACTORY.forEach((f, k) => {
   b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); loadPreset(k); } });
   presetBar.appendChild(b);
 });
-// mode buttons, after a gap: Da'at (the 808's source), Keys (what plays above C4) and Tune (equal or just)
+// mode buttons, after a gap: Da'at (the 808's source), Keys (what plays above C4), Tune (equal or just), Grain
+// (what Flesh's grain bed is cut from), Pad (what the chords are made of) and Play (how the keys are played)
 presetBar.appendChild(document.createElement('span'));
 presetBar.insertAdjacentHTML('beforeend',
   '<button class="pbtn mode" id="src" disabled title="Da&#39;at: which 808 plays. GOD&#39;s synthesized black leather, or one recorded from your songs (needs the kit)"><span class="n">808</span><span class="t">SYNTH</span></button>' +
-  '<button class="pbtn mode" id="keys" title="Keys: what plays from C4 up. Pad, or a melody voice: Bell, Drift, Brass, Line, Glass, Music Box, Toll, Choir, Organ. Click for the next, Option-click for the last"><span class="n">KEYS</span><span class="t">PAD</span></button>' +
-  '<button class="pbtn mode" id="just" aria-pressed="false" title="Tune: equal temperament, or Just: every chord tuned to pure whole-number ratios from its lowest key, so it rings as one sound instead of beating. The pad strips to one raw saw per note"><span class="n">TUNE</span><span class="t">EQUAL</span></button>');
+  '<button class="pbtn mode" id="keys" title="Keys: what plays from C4 up. Pad, or a melody voice: Bell, Drift, Brass, Line, Glass, Music Box, Toll, Choir, Organ. Click for the next, Option-click for the last. Shift-click stacks a second voice on it (the Layer); Command-click moves the Layer an octave"><span class="n">KEYS</span><span class="t">PAD</span></button>' +
+  '<button class="pbtn mode" id="just" aria-pressed="false" title="Tune: equal temperament, or Just: every chord tuned to pure whole-number ratios from its lowest key, so it rings as one sound instead of beating. The pad strips to one raw saw per note"><span class="n">TUNE</span><span class="t">EQUAL</span></button>' +
+  '<button class="pbtn mode" id="grain" aria-pressed="false" title="Grain: what Flesh&#39;s grain bed is cut from. Pad, Choir, Organ or Breath. Click for the next, Option-click for the last"><span class="n">GRAIN</span><span class="t">PAD</span></button>' +
+  '<button class="pbtn mode" id="padv" aria-pressed="false" title="Pad: what the chords are made of. Lush (GOD&#39;s own), Cold, Silk, Grit, Hoover or Noir. Click for the next, Option-click for the last"><span class="n">PAD</span><span class="t">LUSH</span></button>' +
+  '<button class="pbtn mode" id="play" aria-pressed="false" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="Play: how the keys are played. Touch, Arpeggio or Harp: click for the next, Option-click for the last. Drag up or down (or scroll, or the arrow keys) to turn its Feel: Touch goes from as played to a strum to slop; Arpeggio and Harp go from slow to fast"><span class="n">PLAY</span><span class="t">TOUCH</span></button>');
 $('#src').addEventListener('click', () => setSource(srcState + 1));
-$('#keys').addEventListener('click', e => stepVoice(e.altKey ? -1 : 1));
+$('#keys').addEventListener('click', e => e.metaKey || e.ctrlKey ? stepOctave() : e.shiftKey ? stepLayer(e.altKey ? -1 : 1) : stepVoice(e.altKey ? -1 : 1));
 $('#just').addEventListener('click', () => setJust(!justOn));
+$('#grain').addEventListener('click', e => stepMaterial(e.altKey ? -1 : 1));
+$('#padv').addEventListener('click', e => setPadVoice((padVoice + (e.altKey ? -1 : 1) + PADS.length) % PADS.length));
+{ // PLAY: a click steps the way of playing; a drag up or down, the wheel or the arrow keys turn Feel, like a dial
+  const b = $('#play'); let y0 = 0, f0 = 0, moved = false, wheelAcc = 0;
+  const turn = f => { setPerform(playMode, Math.round(clamp(f, 0, 1) * 100) / 100); b.setAttribute('aria-valuenow', String(Math.round(feel * 100))); };
+  b.addEventListener('pointerdown', e => { y0 = e.clientY; f0 = feel; moved = false; feelDrag = true; try { b.setPointerCapture(e.pointerId); } catch (err) {} });
+  b.addEventListener('pointermove', e => {
+    if (!feelDrag || !(e.buttons & 1)) return;
+    const dy = y0 - e.clientY;
+    if (!moved && Math.abs(dy) < 4) return;
+    moved = true; turn(f0 + dy / 160);
+  });
+  const end = () => { feelDrag = false; };
+  b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
+  b.addEventListener('click', e => { if (moved) { moved = false; return; } stepPerform(e.altKey ? -1 : 1); });
+  b.addEventListener('wheel', e => { e.preventDefault(); wheelAcc += e.deltaY; if (Math.abs(wheelAcc) >= 20) { turn(feel + (wheelAcc > 0 ? -.05 : .05)); wheelAcc = 0; } }, { passive:false });
+  b.addEventListener('keydown', e => {
+    const d = { ArrowUp:.05, ArrowRight:.05, ArrowDown:-.05, ArrowLeft:-.05 }[e.key];
+    if (d !== undefined) { e.preventDefault(); e.stopPropagation(); turn(feel + d); }
+  });
+}
 $('#seekUp').addEventListener('click', () => seek(-1));
 $('#seekDn').addEventListener('click', () => seek(1));
 { // the mouse wheel over the display tunes too: one sound per notch, never a blur of them
